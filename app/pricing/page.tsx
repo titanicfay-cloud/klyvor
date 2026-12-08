@@ -6,86 +6,117 @@ import Link from "next/link";
 import {
   ArrowRight,
   Check,
-  X,
-  Sparkles,
+  LockKeyhole,
   ShieldCheck,
+  Sparkles,
+  X,
   Zap,
 } from "lucide-react";
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
+import {
+  PLAN_NAMES,
+  PLAN_ORDER,
+  PLAN_PRICING,
+  PlanId,
+} from "@/lib/plans";
 
-const PLANS = [
-  {
-    id: "free",
-    name: "Free",
-    month: 0,
-    year: 0,
-    meant: "Daily basics, before client or money work.",
-    opens: ["Tasks", "Documents", "Pricing calculator"],
-    limits: ["10 documents", "Plain notes only", "No file uploads"],
-    closed: ["Time tracker", "Projects", "Clients", "Proposals", "CV", "Invoices", "Expenses"],
+type PlanDetails = {
+  description: string;
+  features: string[];
+  limits: string[];
+  unavailable: string[];
+};
+
+const DETAILS: Record<PlanId, PlanDetails> = {
+  free: {
+    description: "A practical starting point for organising everyday work.",
+    features: ["Tasks", "Documents", "Pricing calculator"],
+    limits: ["10 documents", "Plain notes", "No file uploads"],
+    unavailable: [
+      "Time tracker",
+      "Projects",
+      "Clients",
+      "Proposals",
+      "CV builder",
+      "Invoices",
+      "Expenses",
+    ],
   },
-  {
-    id: "productivity",
-    name: "Productivity",
-    month: 19,
-    year: 190,
-    meant: "Writing and time tracking. Client tools stay locked.",
-    opens: ["Time tracker", "Rich text", "File uploads"],
-    limits: ["Unlimited documents", "500 MB of files"],
-    closed: ["Projects", "Clients", "Proposals", "CV", "Invoices", "Expenses"],
+  productivity: {
+    description: "More room for focused work, writing and time tracking.",
+    features: [
+      "Everything in Free",
+      "Time tracker",
+      "Rich-text documents",
+      "File uploads",
+    ],
+    limits: ["Unlimited documents", "500 MB storage"],
+    unavailable: [
+      "Projects",
+      "Clients",
+      "Proposals",
+      "CV builder",
+      "Invoices",
+      "Expenses",
+    ],
   },
-  {
-    id: "professional",
-    name: "Professional",
-    month: 39,
-    year: 390,
-    meant: "Client work. Getting paid is still locked.",
-    opens: ["Projects", "Clients", "Proposals", "CV builder"],
-    limits: ["Unlimited projects and documents", "20 clients", "2 GB of files"],
-    closed: ["Invoices", "Expenses"],
+  professional: {
+    description: "Manage projects, clients and professional opportunities.",
+    features: [
+      "Everything in Productivity",
+      "Projects",
+      "Client management",
+      "Proposals",
+      "CV builder",
+    ],
+    limits: [
+      "Unlimited projects and documents",
+      "20 clients",
+      "2 GB storage",
+    ],
+    unavailable: ["Invoices", "Expenses"],
   },
-  {
-    id: "business",
-    name: "Business",
-    month: 69,
-    year: 690,
-    meant: "The plan that opens getting paid.",
-    opens: ["Invoices", "Expenses"],
-    limits: ["Unlimited clients", "5 GB of files", "Every live solo tool"],
-    closed: ["Shared workspaces", "Team permissions", "SSO"],
+  business: {
+    description: "A complete collection of currently available solo-work tools.",
+    features: [
+      "Everything in Professional",
+      "Invoice builder",
+      "Expense tracker",
+    ],
+    limits: [
+      "Unlimited clients",
+      "5 GB storage",
+      "All currently available solo tools",
+    ],
+    unavailable: [
+      "Shared workspaces",
+      "Organisation permissions",
+      "SSO",
+    ],
   },
-  {
-    id: "all_access",
-    name: "All-Access",
-    month: 99,
-    year: 990,
-    meant: "Same tools as Business. More file space.",
-    opens: ["No extra tool beyond Business"],
-    limits: ["10 GB of files"],
-    closed: ["Shared workspaces", "AI tools", "Priority support"],
+  all_access: {
+    description:
+      "A planned KLYVOR tier. Details will be announced when its capabilities are ready.",
+    features: [],
+    limits: [],
+    unavailable: [],
   },
-  {
-    id: "team",
-    name: "Team",
-    month: 149,
-    year: 1490,
-    meant: "Same tools as All-Access. Storage only, for now.",
-    opens: ["No extra tool"],
-    limits: ["50 GB of files"],
-    closed: ["Shared workspaces", "Team permissions"],
+  team: {
+    description:
+      "A planned KLYVOR tier. Details will be announced when its capabilities are ready.",
+    features: [],
+    limits: [],
+    unavailable: [],
   },
-  {
-    id: "business_plus",
-    name: "Business Plus",
-    month: 299,
-    year: 2990,
-    meant: "Same tools. The largest file allowance.",
-    opens: ["No extra tool"],
-    limits: ["100 GB of files"],
-    closed: ["SSO", "Organisation controls"],
+  business_plus: {
+    description:
+      "A planned KLYVOR tier. Details will be announced when its capabilities are ready.",
+    features: [],
+    limits: [],
+    unavailable: [],
   },
-];
+};
 
 function FeatureGroup({
   title,
@@ -94,15 +125,15 @@ function FeatureGroup({
 }: {
   title: string;
   items: string[];
-  type: "open" | "limit" | "closed";
+  type: "included" | "limit" | "unavailable";
 }) {
-  const Icon = type === "closed" ? X : Check;
+  if (items.length === 0) return null;
 
   return (
     <div>
       <p
-        className={`mb-3 text-[10px] font-bold uppercase tracking-[0.18em] ${
-          type === "open"
+        className={`mb-3 text-[9px] font-bold uppercase tracking-[0.17em] ${
+          type === "included"
             ? "text-[#00D4FF]"
             : type === "limit"
               ? "text-[#A78BFA]"
@@ -116,20 +147,25 @@ function FeatureGroup({
         {items.map((item) => (
           <li
             key={item}
-            className={`flex items-start gap-2.5 text-[13px] leading-5 ${
-              type === "closed" ? "text-slate-500" : "text-slate-300"
+            className={`flex items-start gap-2.5 text-xs leading-5 ${
+              type === "unavailable" ? "text-slate-500" : "text-slate-300"
             }`}
           >
-            <Icon
-              size={15}
-              className={`mt-0.5 shrink-0 ${
-                type === "open"
-                  ? "text-[#00D4FF]"
-                  : type === "limit"
-                    ? "text-[#A78BFA]"
-                    : "text-slate-600"
-              }`}
-            />
+            {type === "unavailable" ? (
+              <X
+                size={14}
+                className="mt-0.5 shrink-0 text-slate-600"
+              />
+            ) : (
+              <Check
+                size={14}
+                className={`mt-0.5 shrink-0 ${
+                  type === "included"
+                    ? "text-[#00D4FF]"
+                    : "text-[#A78BFA]"
+                }`}
+              />
+            )}
             <span>{item}</span>
           </li>
         ))}
@@ -146,18 +182,16 @@ export default function PricingPage() {
       <Navbar />
 
       <main className="relative flex-grow px-4 pb-24 pt-32 sm:px-6 lg:px-8">
-        {/* Ambient background */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-[#00D4FF]/[0.055] blur-[150px]"
+          className="pointer-events-none absolute left-1/2 top-0 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-[#00D4FF]/[0.045] blur-[150px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-[-180px] top-[500px] h-[500px] w-[500px] rounded-full bg-[#7C5CFC]/[0.07] blur-[140px]"
+          className="pointer-events-none absolute right-[-180px] top-[500px] h-[500px] w-[500px] rounded-full bg-[#7C5CFC]/[0.06] blur-[140px]"
         />
 
         <div className="relative mx-auto max-w-7xl">
-          {/* Page introduction */}
           <header className="mx-auto mb-14 max-w-3xl text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#00D4FF]/20 bg-[#00D4FF]/[0.06] px-4 py-2">
               <Sparkles size={14} className="text-[#00D4FF]" />
@@ -178,15 +212,14 @@ export default function PricingPage() {
               work grows. Choose the access that makes sense for you.
             </p>
 
-            {/* Billing selector */}
-            <div className="mt-9 inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#111B30] p-1.5 shadow-[0_12px_35px_rgba(0,0,0,0.25)]">
+            <div className="mt-9 inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#111B30] p-1.5">
               <button
                 type="button"
                 onClick={() => setAnnual(false)}
                 aria-pressed={!annual}
-                className={`rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300 ${
+                className={`rounded-full px-6 py-3 text-sm font-semibold transition ${
                   !annual
-                    ? "bg-gradient-to-r from-[#00BBD8] to-[#7256E8] text-white shadow-[0_5px_20px_rgba(0,212,255,0.2)]"
+                    ? "bg-[#00BBD8] text-[#07121F]"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -197,144 +230,165 @@ export default function PricingPage() {
                 type="button"
                 onClick={() => setAnnual(true)}
                 aria-pressed={annual}
-                className={`flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300 ${
+                className={`rounded-full px-6 py-3 text-sm font-semibold transition ${
                   annual
-                    ? "bg-gradient-to-r from-[#00BBD8] to-[#7256E8] text-white shadow-[0_5px_20px_rgba(0,212,255,0.2)]"
+                    ? "bg-[#00BBD8] text-[#07121F]"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
                 Yearly
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
-                    annual
-                      ? "bg-white/20 text-white"
-                      : "bg-[#00D4FF]/10 text-[#00D4FF]"
-                  }`}
-                >
+                <span className="ml-2 text-[9px] font-bold">
                   SAVE 2 MONTHS
                 </span>
               </button>
             </div>
 
             <p className="mt-3 text-xs text-slate-500">
-              Yearly costs ten months of the monthly price.
+              Annual billing costs ten monthly payments, paid upfront.
             </p>
           </header>
 
-          {/* Plan cards */}
           <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {PLANS.map((plan) => {
-              const price = annual ? plan.year : plan.month;
-              const featured = plan.id === "business";
+            {PLAN_ORDER.map((id) => {
+              const pricing = PLAN_PRICING[id];
+              const details = DETAILS[id];
+              const price = annual ? pricing.yearly : pricing.monthly;
+              const available = pricing.availableForPurchase;
+              const featured = id === "professional";
 
               return (
                 <article
-                  key={plan.id}
-                  className={`group relative flex flex-col overflow-hidden rounded-[26px] border p-6 transition-all duration-300 hover:-translate-y-1.5 ${
+                  key={id}
+                  className={`relative flex flex-col overflow-hidden rounded-[24px] border p-6 transition-colors ${
                     featured
-                      ? "border-[#00D4FF]/40 bg-gradient-to-br from-[#142B42] via-[#111D33] to-[#17152F] shadow-[0_20px_65px_rgba(0,212,255,0.10)]"
-                      : "border-white/[0.09] bg-gradient-to-br from-[#111B30] to-[#0D1527] shadow-[0_15px_45px_rgba(0,0,0,0.18)] hover:border-white/20"
+                      ? "border-[#7C5CFC]/35 bg-gradient-to-br from-[#171831] to-[#111B30]"
+                      : "border-white/[0.09] bg-gradient-to-br from-[#111B30] to-[#0D1527] hover:border-white/20"
                   }`}
                 >
-                  {/* Card glow */}
-                  <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute -right-20 -top-24 h-52 w-52 rounded-full blur-[85px] ${
-                      featured
-                        ? "bg-[#00D4FF]/[0.12]"
-                        : "bg-[#7C5CFC]/[0.07]"
-                    }`}
-                  />
+                  {featured && (
+                    <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-[#A78BFA]/25 bg-[#7C5CFC]/[0.09] px-3 py-1.5">
+                      <Zap size={12} className="text-[#B9ABFF]" />
+                      <span className="text-[9px] font-bold uppercase tracking-[0.17em] text-[#B9ABFF]">
+                        Recommended
+                      </span>
+                    </div>
+                  )}
 
-                  <div className="relative flex flex-grow flex-col">
-                    {featured && (
-                      <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-[#00D4FF]/25 bg-[#00D4FF]/[0.09] px-3 py-1.5">
-                        <Zap size={12} className="text-[#00D4FF]" />
-                        <span className="text-[9px] font-bold uppercase tracking-[0.17em] text-[#00D4FF]">
-                          Featured plan
+                  {!featured && (
+                    <div className="mb-5 flex min-h-[30px] items-center">
+                      {available ? (
+                        <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">
+                          KLYVOR plan
                         </span>
-                      </div>
-                    )}
-
-                    {!featured && <div className="mb-5 h-[30px]" />}
-
-                    <h2 className="text-2xl font-bold tracking-tight text-white">
-                      {plan.name}
-                    </h2>
-
-                    <p className="mt-2 min-h-[44px] text-sm leading-6 text-slate-400">
-                      {plan.meant}
-                    </p>
-
-                    <div className="mt-7 border-b border-white/[0.08] pb-7">
-                      <div className="flex items-end gap-1.5">
-                        <span className="text-4xl font-bold tracking-tight text-white">
-                          ${price}
+                      ) : (
+                        <span className="rounded-full border border-white/10 px-2.5 py-1 text-[8px] font-bold uppercase tracking-wider text-slate-500">
+                          Planned
                         </span>
-                        {price !== 0 && (
-                          <span className="pb-1 text-xs text-slate-500">
-                            / {annual ? "year" : "month"}
-                          </span>
-                        )}
-                      </div>
-
-                      {annual && price > 0 && (
-                        <p className="mt-2 text-xs text-[#00D4FF]">
-                          Equivalent to ${(price / 10).toFixed(0)} per month
-                          when billed yearly
-                        </p>
-                      )}
-
-                      {!annual && price > 0 && (
-                        <p className="mt-2 text-xs text-slate-500">
-                          Billed monthly
-                        </p>
                       )}
                     </div>
+                  )}
 
-                    <div className="mt-7 space-y-7">
+                  <h2 className="text-2xl font-bold tracking-tight text-white">
+                    {PLAN_NAMES[id]}
+                  </h2>
+
+                  <p className="mt-2 min-h-[48px] text-sm leading-6 text-slate-400">
+                    {details.description}
+                  </p>
+
+                  <div className="my-6 border-y border-white/[0.08] py-6">
+                    {price === null ? (
+                      <>
+                        <p className="text-2xl font-bold text-slate-300">
+                          Coming soon
+                        </p>
+                        <p className="mt-2 text-xs leading-5 text-slate-500">
+                          Features and pricing will be announced when ready.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex items-end gap-1.5">
+                          <span className="text-4xl font-bold tracking-tight text-white">
+                            ${price}
+                          </span>
+                          {price > 0 && (
+                            <span className="pb-1 text-xs text-slate-500">
+                              / {annual ? "year" : "month"}
+                            </span>
+                          )}
+                        </div>
+
+                        {annual && price > 0 && (
+                          <p className="mt-2 text-xs text-[#00D4FF]">
+                            Equivalent to ${(price / 10).toFixed(0)} per month
+                          </p>
+                        )}
+
+                        {!annual && price > 0 && (
+                          <p className="mt-2 text-xs text-slate-500">
+                            Billed monthly
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  {available ? (
+                    <div className="flex flex-1 flex-col gap-6">
                       <FeatureGroup
-                        title="Included access"
-                        items={plan.opens}
-                        type="open"
+                        title="Included tools"
+                        items={details.features}
+                        type="included"
                       />
-
                       <FeatureGroup
                         title="Plan limits"
-                        items={plan.limits}
+                        items={details.limits}
                         type="limit"
                       />
-
                       <FeatureGroup
                         title="Not included"
-                        items={plan.closed}
-                        type="closed"
+                        items={details.unavailable}
+                        type="unavailable"
                       />
                     </div>
+                  ) : (
+                    <div className="flex-1 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-slate-400">
+                        <LockKeyhole size={14} />
+                        Not available yet
+                      </div>
+                      <p className="mt-2 text-xs leading-6 text-slate-500">
+                        This tier is reserved for future capabilities. Its
+                        features and price will be published when they are ready.
+                      </p>
+                    </div>
+                  )}
 
-                    <div className="mt-auto pt-8">
+                  <div className="mt-8 border-t border-white/[0.07] pt-5">
+                    {available ? (
                       <Link
                         href="/signup"
-                        className={`group/link flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] ${
+                        className={`flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] ${
                           featured
-                            ? "bg-gradient-to-r from-[#00BBD8] to-[#7256E8] text-white shadow-[0_8px_25px_rgba(0,212,255,0.2)] hover:shadow-[0_12px_35px_rgba(0,212,255,0.3)]"
+                            ? "bg-[#00BBD8] text-[#07121F] hover:bg-[#42DDF0]"
                             : "border border-white/10 bg-white/[0.05] text-slate-200 hover:border-[#00D4FF]/35 hover:bg-[#00D4FF]/[0.07] hover:text-white"
                         }`}
                       >
-                        {plan.id === "free" ? "Start free" : "Create an account"}
-                        <ArrowRight
-                          size={16}
-                          className="transition-transform duration-300 group-hover/link:translate-x-1"
-                        />
+                        {id === "free" ? "Start free" : "Get started"}
+                        <ArrowRight size={16} />
                       </Link>
-                    </div>
+                    ) : (
+                      <div className="rounded-xl border border-white/10 px-4 py-3.5 text-center text-xs font-semibold text-slate-500">
+                        Not available for checkout
+                      </div>
+                    )}
                   </div>
                 </article>
               );
             })}
           </div>
 
-          {/* Closing note */}
           <div className="mx-auto mt-14 flex max-w-3xl flex-col items-center gap-3 text-center">
             <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#00D4FF]/20 bg-[#00D4FF]/[0.07]">
               <ShieldCheck size={20} className="text-[#00D4FF]" />
@@ -343,7 +397,8 @@ export default function PricingPage() {
               Your workspace. Your pace. Your next possibility.
             </p>
             <p className="text-xs leading-6 text-slate-500">
-              Choose your starting point and move forward when you're ready.
+              Prices are displayed in USD. Payments are processed in NGN using
+              the exchange rate confirmed at checkout.
             </p>
           </div>
         </div>
@@ -352,5 +407,5 @@ export default function PricingPage() {
       <Footer />
     </div>
   );
-                      }
-              
+        }
+                        
