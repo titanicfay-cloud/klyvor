@@ -32,21 +32,7 @@ export async function setUserSuspensionAction(
     });
 
   if (permissionError || allowed !== true) {
-    return { error: "You do not have permission to suspend users." };
-  }
-
-  const { data: targetRole, error: roleError } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", targetUserId)
-    .maybeSingle();
-
-  if (roleError) {
-    return { error: "Unable to verify the target account role." };
-  }
-
-  if (targetRole?.role === "owner") {
-    return { error: "The protected Owner account cannot be suspended." };
+    return { error: "You do not have permission to manage account access." };
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -68,6 +54,21 @@ export async function setUserSuspensionAction(
     }
   );
 
+  const { data: ownerRecord, error: ownerError } = await adminClient
+    .from("platform_owners")
+    .select("owner_user_id")
+    .eq("singleton", true)
+    .single();
+
+  if (ownerError || !ownerRecord) {
+    console.error("Unable to verify protected Owner account:", ownerError);
+    return { error: "Account protection verification failed." };
+  }
+
+  if (targetUserId === ownerRecord.owner_user_id) {
+    return { error: "The protected Owner account cannot be suspended." };
+  }
+
   const { error: updateError } =
     await adminClient.auth.admin.updateUserById(targetUserId, {
       ban_duration: suspend ? "876000h" : "none",
@@ -88,6 +89,13 @@ export async function setUserSuspensionAction(
 
   if (auditError) {
     console.error("Account action audit logging failed:", auditError);
+    return {
+      success: true,
+      warning: "Account updated, but audit logging needs investigation.",
+      message: suspend
+        ? "Account suspended."
+        : "Account reactivated.",
+    };
   }
 
   revalidatePath("/admin/users");
