@@ -203,9 +203,12 @@ export async function POST(req: Request) {
         {
           user_id: userId,
           plan_id: planId,
-          status: "active",
+                    status: "active",
+          billing_interval:
+            billingInterval === "yearly" ? "annual" : "monthly",
+          provider: "paystack",
           provider_customer_id: payment.customer?.customer_code || null,
-          provider_subscription_id: payment.reference,
+          provider_subscription_id: null,
           current_period_end: periodEnd.toISOString(),
         },
         { onConflict: "user_id" }
