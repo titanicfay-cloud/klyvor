@@ -2,6 +2,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
+import UserAccountControls from "@/components/admin/UserAccountControls";
 import {
   ArrowLeft,
   UserRound,
@@ -130,6 +131,15 @@ export default async function UserProfilePage({
   ) as DirectoryUser | undefined;
 
   if (!account) notFound();
+    const { data: canSuspend } = await supabase.rpc(
+    "has_staff_permission",
+    { p_permission_key: "users.suspend" }
+  );
+
+  const canManageAccount =
+    canSuspend === true &&
+    account.account_role !== "owner" &&
+    account.user_id !== user.id;
 
   const statusColor =
     account.account_status === "active"
@@ -182,6 +192,11 @@ export default async function UserProfilePage({
           </p>
         </div>
       </header>
+            <UserAccountControls
+        userId={account.user_id}
+        suspended={account.account_status === "suspended"}
+        canManage={canManageAccount}
+      />
 
       <section className="space-y-4">
         <div>
