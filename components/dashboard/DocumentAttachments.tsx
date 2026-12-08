@@ -83,7 +83,7 @@ export default function DocumentAttachments({ documentId }: { documentId: string
 
     const fileExt = file.name.split(".").pop();
     const uniqueId = crypto.randomUUID();
-    const storagePath = `\( {user.id}/ \){documentId}/\( {uniqueId}. \){fileExt}`;
+    const storagePath = `${user.id}/${documentId}/${uniqueId}.${fileExt}`;
 
     const { error: uploadError } = await supabase.storage
       .from("document-attachments")
