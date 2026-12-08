@@ -196,7 +196,13 @@ export default function Sidebar({
               Staff
             </h4>
             <Link
-              href="/admin"
+              href={
+  role === "owner"
+    ? "/admin"
+    : role === "admin"
+      ? "/admin/admin-workspace"
+      : "/admin/support-workspace"
+              }
               onClick={onNavigate}
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/20 hover:bg-[#EF4444]/20 transition-colors"
             >
