@@ -7,6 +7,8 @@ export type PlanId =
   | "team"
   | "business_plus";
 
+export type BillingInterval = "monthly" | "yearly";
+
 export interface Entitlements {
   plan_id: PlanId;
   max_projects: number;
@@ -16,6 +18,65 @@ export interface Entitlements {
   can_use_attachments: boolean;
   max_storage_bytes: number;
 }
+
+export const PLAN_NAMES: Record<PlanId, string> = {
+  free: "Free",
+  productivity: "Productivity",
+  professional: "Professional",
+  business: "Business",
+  all_access: "All-Access",
+  team: "Team",
+  business_plus: "Business Plus",
+};
+
+/**
+ * Canonical prices for every KLYVOR pricing surface and server action.
+ * Future plans deliberately have no price and cannot be purchased yet.
+ */
+export const PLAN_PRICING: Record<
+  PlanId,
+  {
+    monthly: number | null;
+    yearly: number | null;
+    availableForPurchase: boolean;
+  }
+> = {
+  free: {
+    monthly: 0,
+    yearly: 0,
+    availableForPurchase: true,
+  },
+  productivity: {
+    monthly: 5,
+    yearly: 50,
+    availableForPurchase: true,
+  },
+  professional: {
+    monthly: 9,
+    yearly: 90,
+    availableForPurchase: true,
+  },
+  business: {
+    monthly: 19,
+    yearly: 190,
+    availableForPurchase: true,
+  },
+  all_access: {
+    monthly: null,
+    yearly: null,
+    availableForPurchase: false,
+  },
+  team: {
+    monthly: null,
+    yearly: null,
+    availableForPurchase: false,
+  },
+  business_plus: {
+    monthly: null,
+    yearly: null,
+    availableForPurchase: false,
+  },
+};
 
 export const PLAN_CONFIG: Record<PlanId, Entitlements> = {
   free: {
@@ -83,9 +144,6 @@ export const PLAN_CONFIG: Record<PlanId, Entitlements> = {
   },
 };
 
-// ============================================
-// SINGLE SOURCE OF TRUTH FOR TOOL ACCESS
-// ============================================
 export type ToolId =
   | "tasks"
   | "documents"
@@ -98,7 +156,6 @@ export type ToolId =
   | "invoices"
   | "expenses";
 
-// Minimum plan required for each tool
 export const TOOL_REQUIRED_PLAN: Record<ToolId, PlanId> = {
   tasks: "free",
   documents: "free",
@@ -112,8 +169,7 @@ export const TOOL_REQUIRED_PLAN: Record<ToolId, PlanId> = {
   expenses: "business",
 };
 
-// Helper: ordered list of plans from lowest to highest
-const PLAN_ORDER: PlanId[] = [
+export const PLAN_ORDER: PlanId[] = [
   "free",
   "productivity",
   "professional",
@@ -123,29 +179,18 @@ const PLAN_ORDER: PlanId[] = [
   "business_plus",
 ];
 
-/**
- * Returns true if the user's plan is high enough for the tool
- */
 export function canAccessTool(userPlan: PlanId, tool: ToolId): boolean {
   const required = TOOL_REQUIRED_PLAN[tool];
-  const userIndex = PLAN_ORDER.indexOf(userPlan);
-  const requiredIndex = PLAN_ORDER.indexOf(required);
-  return userIndex >= requiredIndex;
+  return PLAN_ORDER.indexOf(userPlan) >= PLAN_ORDER.indexOf(required);
 }
 
-/**
- * Returns the minimum plan name needed for a tool (for upgrade messages)
- */
 export function getRequiredPlanName(tool: ToolId): string {
-  const plan = TOOL_REQUIRED_PLAN[tool];
-  const names: Record<PlanId, string> = {
-    free: "Free",
-    productivity: "Productivity",
-    professional: "Professional",
-    business: "Business",
-    all_access: "All-Access",
-    team: "Team",
-    business_plus: "Business Plus",
-  };
-  return names[plan];
+  return PLAN_NAMES[TOOL_REQUIRED_PLAN[tool]];
 }
+
+export function getPlanPrice(
+  planId: PlanId,
+  interval: BillingInterval
+): number | null {
+  return PLAN_PRICING[planId][interval];
+  }
