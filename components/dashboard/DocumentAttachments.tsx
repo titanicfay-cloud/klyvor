@@ -79,8 +79,12 @@ export default function DocumentAttachments({ documentId }: { documentId: string
 
     setIsUploading(true);
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-
+    if (!user) {
+  toast.error("Your session has expired. Please sign in again.");
+  setIsUploading(false);
+  if (fileInputRef.current) fileInputRef.current.value = "";
+  return;
+    }
     const fileExt = file.name.split(".").pop();
     const uniqueId = crypto.randomUUID();
     const storagePath = `${user.id}/${documentId}/${uniqueId}.${fileExt}`;
