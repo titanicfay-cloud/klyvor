@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     images: [
       {
-        url: "/opengraph-image",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: "KLYVOR — Beyond What's Possible",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     title: "KLYVOR — Beyond What's Possible",
     description:
       "Your professional world, connected. One powerful workspace for everything you do.",
-    images: ["/opengraph-image"],
+    images: ["/og-image.png"],
   },
   manifest: "/manifest.json",
   icons: {
