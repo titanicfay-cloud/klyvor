@@ -11,6 +11,7 @@ import {
   Bell,
   LayoutDashboard,
   UserCog,
+  ClipboardList,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -138,14 +139,25 @@ export default function AdminSidebar({
             </p>
 
             {isOwner && (
-              <Link
-                href="/admin/staff"
-                onClick={onNavigate}
-                className="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#C7D0E0] transition-colors hover:bg-[#111A2E] hover:text-white"
-              >
-                <UserCog size={18} />
-                Staff & Permissions
-              </Link>
+              <>
+                <Link
+                  href="/admin/staff"
+                  onClick={onNavigate}
+                  className="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#C7D0E0] transition-colors hover:bg-[#111A2E] hover:text-white"
+                >
+                  <UserCog size={18} />
+                  Staff & Permissions
+                </Link>
+
+                <Link
+                  href="/admin/audit"
+                  onClick={onNavigate}
+                  className="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-[#C7D0E0] transition-colors hover:bg-[#111A2E] hover:text-white"
+                >
+                  <ClipboardList size={18} />
+                  Staff Audit Log
+                </Link>
+              </>
             )}
 
             <Link
@@ -172,4 +184,4 @@ export default function AdminSidebar({
       </div>
     </div>
   );
-}
+              }
