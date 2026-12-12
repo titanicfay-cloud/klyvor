@@ -2,7 +2,6 @@
 import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
 import TrustStrip from "@/components/landing/TrustStrip";
-import LandingNavStrip from "@/components/landing/LandingNavStrip";
 import PlatformOverview from "@/components/landing/PlatformOverview";
 import ProblemSection from "@/components/landing/ProblemSection";
 import HowItWorks from "@/components/landing/HowItWorks";
@@ -19,7 +18,6 @@ export default function Home() {
       <main className="flex-grow">
         <Hero />
         <TrustStrip />
-        <LandingNavStrip />
         <PlatformOverview />
         <ProblemSection />
         <HowItWorks />
