@@ -1,51 +1,18 @@
 
+import Image from "next/image";
 import Link from "next/link";
-import {
-  BriefcaseBusiness,
-  FileText,
-  FolderKanban,
-  ReceiptText,
-  ArrowRight,
-} from "lucide-react";
-
-const capabilities = [
-  {
-    icon: FolderKanban,
-    title: "Projects and tasks",
-    description: "Plan work, organise priorities and track progress.",
-  },
-  {
-    icon: BriefcaseBusiness,
-    title: "Clients and proposals",
-    description: "Manage professional relationships and opportunities.",
-  },
-  {
-    icon: FileText,
-    title: "Documents and resumes",
-    description: "Create and keep important work in one place.",
-  },
-  {
-    icon: ReceiptText,
-    title: "Invoices, expenses and time",
-    description: "Keep the business side of your work organised.",
-  },
-];
+import { ArrowRight } from "lucide-react";
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden bg-[#0B1020] pt-36 pb-20 md:pt-44 md:pb-28">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-20 h-80 w-80 rounded-full bg-[#00BBD8]/[0.06] blur-[110px]"
-      />
-
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
+    <section className="relative overflow-hidden bg-[#0B1020] pt-32 pb-16 md:pt-40 md:pb-24">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8">
         <div className="max-w-2xl">
           <p className="mb-6 text-xs font-semibold uppercase tracking-[0.24em] text-[#42CDE0]">
             KLYVOR · Beyond What's Possible
           </p>
 
-          <h1 className="mb-7 text-4xl font-semibold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.8rem]">
+          <h1 className="mb-6 text-4xl font-semibold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.8rem]">
             One workspace for the work that moves you forward.
           </h1>
 
@@ -77,45 +44,16 @@ export default function Hero() {
           </p>
         </div>
 
-        <div className="relative">
-          <div className="mb-5 border-b border-white/10 pb-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#42CDE0]">
-              Inside KLYVOR
-            </p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white">
-              Your work, connected.
-            </h2>
-            <p className="mt-2 text-sm leading-7 text-slate-400">
-              The essential tools for managing and moving your professional
-              work forward.
-            </p>
-          </div>
-
-          <div className="divide-y divide-white/10">
-            {capabilities.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <div
-                  key={item.title}
-                  className="flex items-start gap-4 py-5"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.035] text-[#42CDE0]">
-                    <Icon size={19} strokeWidth={1.7} />
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-sm leading-6 text-slate-400">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+        <div className="relative mx-auto w-full max-w-[760px] lg:-mr-8">
+          <Image
+            src="/klyvor-hero-product-preview.png"
+            alt="Real KLYVOR workspace, tool directory and navigation interface"
+            width={1600}
+            height={1320}
+            priority
+            sizes="(max-width: 1024px) 100vw, 58vw"
+            className="h-auto w-full"
+          />
         </div>
       </div>
     </section>
