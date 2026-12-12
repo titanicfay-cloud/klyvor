@@ -1,59 +1,96 @@
+
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
 import Link from "next/link";
-import { Layers, Target, TrendingUp, ArrowRight } from "lucide-react";
+import { ArrowRight, Layers3, Focus, Globe2 } from "lucide-react";
+
+const principles = [
+  {
+    icon: Layers3,
+    title: "Work, connected",
+    description:
+      "Bring projects, tasks, documents, clients and essential business tools into one workspace.",
+  },
+  {
+    icon: Focus,
+    title: "Clarity over complexity",
+    description:
+      "Spend less time switching between tools and more time moving important work forward.",
+  },
+  {
+    icon: Globe2,
+    title: "Made for modern work",
+    description:
+      "A flexible professional workspace for individuals building, creating and managing work across the world.",
+  },
+];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B1020]">
+    <div className="flex min-h-screen flex-col bg-[#0B1020]">
       <Navbar />
-      <main className="flex-grow pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-        
-        {/* Unique Hero for About */}
-        <div className="text-center mb-20">
-          <span className="text-primary font-bold text-xs tracking-[0.2em] uppercase mb-4 block">Our Mission</span>
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
-            We believe your work <br className="hidden md:block"/> should flow, not scatter.
-          </h1>
-          <p className="text-xl text-[#C7D0E0] max-w-2xl mx-auto">
-            KLYVOR was born out of a simple frustration: managing professional life requires too many disconnected tools. We are building the unified workspace we always wanted.
-          </p>
-        </div>
 
-        {/* The Problem */}
-        <div className="bg-[#111A2E] border border-[#27344B] p-8 md:p-12 rounded-3xl mb-20">
-          <h2 className="text-2xl font-bold text-white mb-6">The Fragmentation Problem</h2>
-          <p className="text-[#C7D0E0] mb-6 leading-relaxed">
-            Your tasks live in one app. Your documents in another. Your client details in a spreadsheet, and your pricing calculations in a notebook. 
-          </p>
-          <p className="text-[#C7D0E0] leading-relaxed">
-            This fragmentation costs you time, energy, and focus. Every time you switch apps, you lose momentum. KLYVOR solves this by bringing your entire professional operating system into one secure, intelligent platform.
-          </p>
-        </div>
+      <main className="flex-1 px-5 pb-20 pt-36 sm:px-8 sm:pt-40">
+        <div className="mx-auto max-w-5xl">
+          <header className="max-w-3xl">
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-[#42CDE0]">
+              About KLYVOR
+            </p>
 
-        {/* Core Principles */}
-        <div className="space-y-8 mb-20">
-          <h2 className="text-2xl font-bold text-white text-center mb-10">Our Core Principles</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-[#0B1020] border border-[#27344B] p-6 rounded-2xl text-center">
-              <Layers className="w-10 h-10 text-primary mx-auto mb-4" />
-              <h3 className="text-white font-bold mb-2">Connected by Default</h3>
-              <p className="text-sm text-[#64748B]">Tools shouldn't be silos. Your projects, clients, and tasks should seamlessly talk to each other.</p>
-            </div>
-            <div className="bg-[#0B1020] border border-[#27344B] p-6 rounded-2xl text-center">
-              <Target className="w-10 h-10 text-secondary mx-auto mb-4" />
-              <h3 className="text-white font-bold mb-2">Built for Focus</h3>
-              <p className="text-sm text-[#64748B]">We strip away the noise. KLYVOR is designed to help you do deep work, not just manage it.</p>
-            </div>
-            <div className="bg-[#0B1020] border border-[#27344B] p-6 rounded-2xl text-center">
-              <TrendingUp className="w-10 h-10 text-success mx-auto mb-4" />
-              <h3 className="text-white font-bold mb-2">Scale Without Friction</h3>
-              <p className="text-sm text-[#64748B]">Whether you're a solo freelancer or a growing agency, the platform grows seamlessly with you.</p>
-            </div>
-          </div>
-        </div>
+            <h1 className="text-4xl font-semibold leading-tight tracking-tight text-white sm:text-5xl md:text-6xl">
+              Your work deserves a place that brings it all together.
+            </h1>
 
+            <p className="mt-7 max-w-2xl text-base leading-8 text-slate-400 sm:text-lg">
+              Modern work happens across too many disconnected tools.
+              KLYVOR brings essential professional activities into one
+              organised workspace, helping you manage what matters and
+              move forward with greater clarity.
+            </p>
+
+            <Link
+              href="/signup"
+              className="mt-9 inline-flex items-center gap-2 rounded-lg bg-[#00BBD8] px-6 py-3.5 text-sm font-semibold text-[#07131D] transition-colors hover:bg-[#35D3E8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00BBD8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1020]"
+            >
+              Explore KLYVOR
+              <ArrowRight size={17} />
+            </Link>
+          </header>
+
+          <section className="mt-20 border-t border-white/10 pt-10 sm:mt-24">
+            <div className="mb-9 max-w-xl">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#42CDE0]">
+                What guides us
+              </p>
+              <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                Built around the way work happens.
+              </h2>
+            </div>
+
+            <div className="grid gap-8 md:grid-cols-3">
+              {principles.map(({ icon: Icon, title, description }) => (
+                <article
+                  key={title}
+                  className="border-t border-white/15 pt-6"
+                >
+                  <Icon
+                    size={22}
+                    strokeWidth={1.7}
+                    className="mb-5 text-[#42CDE0]"
+                  />
+                  <h3 className="text-base font-semibold text-white">
+                    {title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-400">
+                    {description}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
       </main>
+
       <Footer />
     </div>
   );
