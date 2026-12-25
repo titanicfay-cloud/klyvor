@@ -2,6 +2,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Header from "@/components/dashboard/Header";
+import GlobalSearch from "@/components/dashboard/GlobalSearch";
 import HubNavigation from "@/components/dashboard/HubNavigation";
 import SupportWidget from "@/components/support/SupportWidget";
 
@@ -47,6 +48,8 @@ export default async function DashboardLayout({
         role={role}
       />
 
+      <GlobalSearch role={role} planId={planId} />
+      
       <HubNavigation role={role} planId={planId} />
 
       <main className="w-full flex-1 overflow-x-hidden px-4 pb-24 pt-4 sm:px-8 sm:pb-8">
