@@ -1,6 +1,7 @@
-"use client";
-import { PageLoading, PageEmpty } from "@/components/ui/states";
 
+"use client";
+
+import { PageLoading } from "@/components/ui/states";
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -19,15 +20,14 @@ export default function ProposalsPage() {
   const [isBuilding, setIsBuilding] = useState(false);
   const [editingProposal, setEditingProposal] = useState<any>(null);
   const [isLocked, setIsLocked] = useState(false);
+  const [contextProject, setContextProject] = useState<any>(null);
 
   const fetchData = async () => {
     setLoading(true);
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+
+    const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
-    // Check Plan
     const { data: sub } = await supabase
       .from("user_subscriptions")
       .select("plan_id, status")
@@ -35,29 +35,27 @@ export default function ProposalsPage() {
       .single();
 
     const plan = sub?.status === "active" ? sub?.plan_id : "free";
+
     if (plan === "free" || plan === "productivity") {
       setIsLocked(true);
       setLoading(false);
       return;
     }
 
-    const { data: propData } = await supabase
-      .from("proposals")
-      .select("*")
-      .order("created_at", { ascending: false });
-    setProposals(propData || []);
+    const [propRes, clientRes, projectRes] = await Promise.all([
+      supabase.from("proposals").select("*").order("created_at", { ascending: false }),
+      supabase.from("clients").select("id, name").order("name"),
+      supabase.from("projects").select("id, name, client_id").order("name"),
+    ]);
 
-    const { data: clientData } = await supabase
-      .from("clients")
-      .select("id, name")
-      .order("name");
-    setClients(clientData || []);
+    setProposals(propRes.data || []);
+    setClients(clientRes.data || []);
+    const loadedProjects = projectRes.data || [];
+    setProjects(loadedProjects);
 
-    const { data: projData } = await supabase
-      .from("projects")
-      .select("id, name")
-      .order("name");
-    setProjects(projData || []);
+    const requestedId = new URLSearchParams(window.location.search).get("projectId");
+    const matchedProject = loadedProjects.find((p: any) => p.id === requestedId);
+    setContextProject(matchedProject || null);
 
     setLoading(false);
   };
@@ -67,7 +65,10 @@ export default function ProposalsPage() {
   }, []);
 
   const handleSave = async (data: any) => {
-    const payload = editingProposal ? { ...data, id: editingProposal.id } : data;
+    const payload = editingProposal
+      ? { ...data, id: editingProposal.id }
+      : data;
+
     const res = await saveProposalAction(payload);
 
     if (res.error) {
@@ -95,9 +96,7 @@ export default function ProposalsPage() {
     setEditingProposal(null);
   };
 
-  if (loading) {
-    return <PageLoading />;
-  }
+  if (loading) return <PageLoading />;
 
   if (isLocked) {
     return (
@@ -105,8 +104,7 @@ export default function ProposalsPage() {
         <Lock className="w-16 h-16 text-[#F59E0B] mx-auto mb-4" />
         <h1 className="text-2xl font-bold text-white mb-2">Proposal Studio is Locked</h1>
         <p className="text-[#C7D0E0] mb-8">
-          Upgrade to the Professional plan to generate beautiful, professional proposals for
-          your clients.
+          Upgrade to the Professional plan to generate beautiful, professional proposals for your clients.
         </p>
         <Link href="/dashboard/settings/billing">
           <Button className="bg-klyvor-gradient text-white">View Upgrades</Button>
@@ -122,6 +120,8 @@ export default function ProposalsPage() {
           proposal={editingProposal}
           clients={clients}
           projects={projects}
+          defaultProjectId={contextProject?.id || "none"}
+          defaultClientId={contextProject?.client_id || "none"}
           onSave={handleSave}
           onCancel={handleCancel}
         />
@@ -144,6 +144,12 @@ export default function ProposalsPage() {
         </Button>
       </div>
 
+      {contextProject && (
+        <div className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-[#C7D0E0]">
+          Creating work for project: <span className="font-semibold text-white">{contextProject.name}</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {proposals.length === 0 ? (
           <div className="col-span-full border border-dashed border-[#27344B] rounded-xl p-10 text-center bg-[#111A2E]/50">
@@ -161,8 +167,12 @@ export default function ProposalsPage() {
               <h3 className="text-lg font-bold text-white mb-1 group-hover:text-primary transition-colors">
                 {p.title || "Untitled Proposal"}
               </h3>
-              <p className="text-sm text-[#64748B]">Client: {clients.find((c) => c.id === p.client_id)?.name || "No client"}</p>
-              <p className="mb-4 text-sm font-semibold text-white">{p.currency || "USD"} {Number(p.total_amount || 0).toLocaleString()}</p>
+              <p className="text-sm text-[#64748B]">
+                Client: {clients.find((c) => c.id === p.client_id)?.name || "No client"}
+              </p>
+              <p className="mb-4 text-sm font-semibold text-white">
+                {p.currency || "USD"} {Number(p.total_amount || 0).toLocaleString()}
+              </p>
               <div className="flex items-center justify-between mt-auto pt-4 border-t border-[#27344B]">
                 <span className="text-xs font-semibold text-[#F59E0B] uppercase">
                   {p.status || "draft"}
