@@ -816,7 +816,7 @@ export default function ClientDetailsPage() {
               <Label>Status</Label>
               <Select
                 value={editStatus}
-                onValueChange={(value) => setEditStatus(value)}
+                onValueChange={(value) => setEditStatus(value ?? "prospect")}
               >
                 <SelectTrigger className="bg-[#111A2E] border-[#27344B] text-white">
                   <SelectValue>{readableStatus(editStatus)}</SelectValue>
