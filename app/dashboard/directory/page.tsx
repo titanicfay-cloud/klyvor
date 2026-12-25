@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Search,
   CheckSquare,
   FileText,
   Calculator,
@@ -17,7 +16,6 @@ import {
   FileUser,
   type LucideIcon,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -169,7 +167,6 @@ type MetricMap = Record<string, number | string>;
 export default function DirectoryPage() {
   const supabase = createClient();
 
-  const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] =
     useState<(typeof categories)[number]>("All Tools");
   const [userPlan, setUserPlan] = useState<PlanId>("free");
@@ -303,17 +300,10 @@ export default function DirectoryPage() {
   }, [supabase]);
 
   const filteredTools = allTools.filter((tool) => {
-    const query = searchQuery.toLowerCase();
-
-    const matchesSearch =
-      tool.name.toLowerCase().includes(query) ||
-      tool.description.toLowerCase().includes(query);
-
-    const matchesCategory =
+    return (
       activeCategory === "All Tools" ||
-      tool.category === activeCategory;
-
-    return matchesSearch && matchesCategory;
+      tool.category === activeCategory
+    );
   });
 
   function getTierLabel(tool: Tool) {
@@ -352,22 +342,7 @@ export default function DirectoryPage() {
         </p>
       </header>
 
-      <section className="space-y-4">
-        <div className="relative max-w-xl">
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]"
-            size={17}
-          />
-
-          <Input
-            type="text"
-            placeholder="Search tools..."
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            className="h-11 border-[#27344B] bg-[#111A2E] pl-10 text-white"
-          />
-        </div>
-
+      <section>
         <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {categories.map((category) => (
             <button
@@ -483,12 +458,8 @@ export default function DirectoryPage() {
 
         {!loading && filteredTools.length === 0 && (
           <div className="rounded-xl border border-dashed border-[#27344B] py-12 text-center">
-            <Search className="mx-auto mb-3 text-[#64748B]" size={22} />
             <p className="text-sm font-medium text-white">
-              No matching tools found.
-            </p>
-            <p className="mt-1 text-xs text-[#8492AA]">
-              Try another search or category.
+              No tools found.
             </p>
           </div>
         )}
