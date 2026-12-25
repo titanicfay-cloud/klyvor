@@ -51,7 +51,35 @@ export default function InvoiceForm({ data, setData, clients, projects }: any) {
             <Select value={data.project_id || "none"} onValueChange={(val) => updateField("project_id", val === "none" ? null : val)}>
               <SelectTrigger className="bg-[#0B1020] border-[#27344B] text-white"><SelectValue>{data.project_id === "none" || !data.project_id ? "No Project" : projects.find((p: any) => p.id === data.project_id)?.name}</SelectValue></SelectTrigger>
               <SelectContent className="bg-[#111A2E] border-[#27344B] text-white"><SelectItem value="none">No Project</SelectItem>{projects.map((p: any) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
-            </Select>
+            <Select
+  value={data.project_id || "none"}
+  onValueChange={(val) => {
+    const selectedProject = projects.find((p: any) => p.id === val);
+
+    setData({
+      ...data,
+      project_id: val === "none" ? null : val,
+      ...(selectedProject?.client_id
+        ? { client_id: selectedProject.client_id }
+        : {}),
+    });
+  }}
+>
+  <SelectTrigger className="bg-[#0B1020] border-[#27344B] text-white">
+    <SelectValue>
+      {data.project_id === "none" || !data.project_id
+        ? "No Project"
+        : projects.find((p: any) => p.id === data.project_id)?.name}
+    </SelectValue>
+  </SelectTrigger>
+  <SelectContent className="bg-[#111A2E] border-[#27344B] text-white">
+    <SelectItem value="none">No Project</SelectItem>
+    {projects.map((p: any) => (
+      <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+    ))}
+  </SelectContent>
+</Select>
+              
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
