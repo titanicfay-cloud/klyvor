@@ -118,7 +118,7 @@ export default function HubNavigation({
         : "/admin/support-workspace";
 
   return (
-    <div className="sticky top-0 z-30 border-b border-white/10 bg-[#09090B]/95 backdrop-blur-xl">
+    <div className="sticky top-16 z-20 border-b border-white/10 bg-[#09090B]/95 backdrop-blur-xl">
       <div className="mx-auto flex h-[68px] max-w-[1800px] items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/dashboard" className="flex shrink-0 items-center">
           <Image
