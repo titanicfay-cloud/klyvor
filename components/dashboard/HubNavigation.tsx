@@ -210,18 +210,19 @@ export default function HubNavigation({
 
           <Link
   href="/dashboard/directory"
+  aria-label="Tool Directory"
+  title="Tool Directory"
   aria-current={
     pathname.startsWith("/dashboard/directory") ? "page" : undefined
   }
   className={cn(
-    "inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition-colors",
+    "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors",
     pathname.startsWith("/dashboard/directory")
       ? "bg-cyan-500/15 text-cyan-300 ring-1 ring-inset ring-cyan-400/25"
       : "text-zinc-400 hover:bg-white/5 hover:text-white"
   )}
 >
-  <LayoutGrid size={16} />
-  Tool Directory
+  <LayoutGrid size={18} />
 </Link>
 
           <nav
