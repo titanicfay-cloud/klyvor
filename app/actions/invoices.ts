@@ -76,26 +76,29 @@ export async function saveInvoiceAction(data: any) {
     notes: data.notes || null,
   };
 
-  if (data.id) {
+    if (data.id) {
+    const { data: previous } = await supabase
+      .from("invoices")
+      .select("status, invoice_number")
+      .eq("id", data.id)
+      .eq("user_id", user.id)
+      .maybeSingle();
+
     const { error } = await supabase
       .from("invoices")
       .update(payload)
       .eq("id", data.id)
       .eq("user_id", user.id);
-    if (error) return { error: error.message };
-    return { success: true, id: data.id };
-  }
 
-  const { data: newInv, error } = await supabase
-    .from("invoices")
-    .insert([payload])
-    .select()
-    .single();
-  if (error) return { error: error.message };
-  await notifyUser(user.id, {
-    title: "Invoice created",
-    body: `${invoiceNumber} was saved.`,
-    link: "/dashboard/invoices",
-  });
-  return { success: true, id: newInv.id };
-}
+    if (error) return { error: error.message };
+
+    if (previous && previous.status !== payload.status) {
+      await notifyUser(user.id, {
+        title: "Invoice status updated",
+        body: `${invoiceNumber || previous.invoice_number} is now ${payload.status.replace(/_/g, " ")}.`,
+        link: "/dashboard/invoices",
+      });
+    }
+
+    return { success: true, id: data.id };
+    }
