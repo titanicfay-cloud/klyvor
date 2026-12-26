@@ -50,7 +50,7 @@ export default async function DashboardLayout({
 
       <GlobalSearch role={role} planId={planId} />
   
-      <HubNavigation role={role} planId={planId} />
+      <HubNavigation role={role} planId={planId} userId={user.id} />
 
       <main className="w-full flex-1 overflow-x-hidden px-4 pb-24 pt-4 sm:px-8 sm:pb-8">
         {children}
