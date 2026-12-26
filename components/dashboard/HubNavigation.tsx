@@ -160,18 +160,62 @@ function getCategory(pathname: string): CategoryName {
 export default function HubNavigation({
   role,
   planId,
+  userId,
 }: {
   role: string;
   planId: string;
+  userId: string;
 }) {
   const pathname = usePathname();
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryName>(() => getCategory(pathname));
 
   useEffect(() => {
-    setSelectedCategory(getCategory(pathname));
-  }, [pathname]);
+  setSelectedCategory(getCategory(pathname));
 
+  const matchedTool = categories
+    .flatMap((category) => category.items)
+    .find(
+      (item) =>
+        pathname === item.href ||
+        pathname.startsWith(item.href + "/")
+    );
+
+  if (!matchedTool) return;
+
+  const toolId =
+    matchedTool.toolId || matchedTool.href.split("/").pop();
+
+  if (!toolId) return;
+
+  const storageKey = `klyvor:tool-usage:v1:${userId}`;
+
+  try {
+    const stored = localStorage.getItem(storageKey);
+    const parsed = stored ? JSON.parse(stored) : {};
+    const usage =
+      parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? parsed
+        : {};
+
+    const previous = usage[toolId];
+    const count =
+      previous && typeof previous.count === "number"
+        ? previous.count
+        : 0;
+
+    usage[toolId] = {
+      count: count + 1,
+      lastUsed: Date.now(),
+    };
+
+    localStorage.setItem(storageKey, JSON.stringify(usage));
+    window.dispatchEvent(new Event("klyvor-tool-usage-updated"));
+  } catch {
+    // Navigation must continue normally if browser storage is unavailable.
+  }
+}, [pathname, userId]);
+  
   const currentCategory =
     categories.find((category) => category.name === selectedCategory) ??
     categories[0];
