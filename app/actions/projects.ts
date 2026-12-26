@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { canCreateResource, checkToolAccess } from "@/lib/entitlements";
+import { notifyUser } from "@/lib/notify";
 
 export async function createProjectAction(data: any) {
   const supabase = await createClient();
@@ -21,6 +22,13 @@ export async function createProjectAction(data: any) {
     },
   ]);
 
-  if (error) return { error: error.message };
+    if (error) return { error: error.message };
+
+  await notifyUser(user.id, {
+    title: "Project created",
+    body: `${data.name || "Your new project"} is ready in your workspace.`,
+    link: "/dashboard/projects",
+  });
+
   return { success: true };
 }
