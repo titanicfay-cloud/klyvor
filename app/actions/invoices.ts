@@ -6,7 +6,10 @@ import { notifyUser } from "@/lib/notify";
 
 export async function saveInvoiceAction(data: any) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   if (!user) return { error: "Unauthorized" };
 
   const access = await checkToolAccess(user.id, "invoices");
@@ -19,6 +22,7 @@ export async function saveInvoiceAction(data: any) {
       .eq("id", data.client_id)
       .eq("user_id", user.id)
       .single();
+
     if (!client) return { error: "Invalid client selection." };
   }
 
@@ -29,31 +33,43 @@ export async function saveInvoiceAction(data: any) {
       .eq("id", data.project_id)
       .eq("user_id", user.id)
       .single();
+
     if (!project) return { error: "Invalid project selection." };
   }
 
   const items = data.items_json || [];
+
   for (const item of items) {
     if (Number(item.quantity) < 0 || Number(item.rate) < 0) {
       return { error: "Quantity and rate cannot be negative." };
     }
   }
+
   const subtotal = items.reduce(
-    (acc: number, item: any) => acc + Number(item.quantity) * Number(item.rate),
+    (acc: number, item: any) =>
+      acc + Number(item.quantity) * Number(item.rate),
     0
   );
+
   const discount = Number(data.discount_amount || 0);
   const taxRate = Number(data.tax_rate || 0);
+
   if (discount < 0) return { error: "Discount cannot be negative." };
   if (taxRate < 0) return { error: "Tax rate cannot be negative." };
+
   if (discount > subtotal) {
-    return { error: "Discount cannot be larger than the subtotal. Lower the discount or raise the line items." };
+    return {
+      error:
+        "Discount cannot be larger than the subtotal. Lower the discount or raise the line items.",
+    };
   }
+
   const taxable = subtotal - discount;
   const tax_amount = taxable * (taxRate / 100);
   const total_amount = taxable + tax_amount;
 
   let invoiceNumber = data.invoice_number;
+
   if (!data.id) {
     invoiceNumber = `INV-${Date.now().toString().slice(-8)}`;
   }
@@ -76,7 +92,7 @@ export async function saveInvoiceAction(data: any) {
     notes: data.notes || null,
   };
 
-    if (data.id) {
+  if (data.id) {
     const { data: previous } = await supabase
       .from("invoices")
       .select("status, invoice_number")
@@ -101,4 +117,21 @@ export async function saveInvoiceAction(data: any) {
     }
 
     return { success: true, id: data.id };
-    }
+  }
+
+  const { data: invoice, error } = await supabase
+    .from("invoices")
+    .insert(payload)
+    .select("id")
+    .single();
+
+  if (error) return { error: error.message };
+
+  await notifyUser(user.id, {
+    title: "Invoice created",
+    body: `${invoiceNumber} has been created successfully.`,
+    link: "/dashboard/invoices",
+  });
+
+  return { success: true, id: invoice.id };
+}
