@@ -6,6 +6,7 @@ import {
   PLAN_PRICING,
   PlanId,
 } from "@/lib/plans";
+import { verifyAndActivatePaystackTransaction } from "@/lib/paystack-server";
 
 const VALID_PLAN_IDS: PlanId[] = [
   "free",
@@ -169,3 +170,34 @@ export async function initializePaystackCheckout(
     };
   }
         }
+export async function verifyPaystackCheckout(reference: string) {
+  try {
+    const supabase = await createClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return {
+        success: false as const,
+        error: "Please sign in to confirm your payment.",
+      };
+    }
+
+    const result =
+      await verifyAndActivatePaystackTransaction(
+        reference,
+        user.id
+      );
+
+    return result;
+  } catch (error) {
+    console.error("Payment callback verification failed:", error);
+
+    return {
+      success: false as const,
+      error: "Unable to confirm your payment right now.",
+    };
+  }
+}
