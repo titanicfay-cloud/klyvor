@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -26,7 +26,10 @@ import {
   ToolId,
   canAccessTool,
 } from "@/lib/plans";
-import { initializePaystackCheckout } from "@/app/actions/paystack";
+import {
+  initializePaystackCheckout,
+  verifyPaystackCheckout,
+} from "@/app/actions/paystack";
 import { cancelSubscriptionAction } from "@/app/actions/billing";
 import { Button } from "@/components/ui/button";
 import { PageLoading } from "@/components/ui/states";
@@ -280,6 +283,7 @@ export default function BillingPage() {
   const [annual, setAnnual] = useState(false);
   const [plan, setPlan] = useState<PlanId>("free");
   const [busy, setBusy] = useState<string | null>(null);
+  const paymentCheckStarted = useRef(false);
 
   const [usage, setUsage] = useState({
     projects: 0,
@@ -348,8 +352,53 @@ export default function BillingPage() {
   };
 
   useEffect(() => {
-    void load();
-  }, []);
+  void load();
+
+  const params = new URLSearchParams(window.location.search);
+  const reference =
+    params.get("reference") || params.get("trxref");
+
+  if (!reference || paymentCheckStarted.current) return;
+
+  paymentCheckStarted.current = true;
+
+  void (async () => {
+    try {
+      const result = await verifyPaystackCheckout(reference);
+
+      if (result.success) {
+        toast.success(
+          result.alreadyProcessed
+            ? "Your payment has already been confirmed."
+            : "Payment confirmed. Your KLYVOR plan is now active."
+        );
+
+        await load();
+      } else if (
+        ["pending", "ongoing", "processing", "queued"].includes(
+          result.status || ""
+        )
+      ) {
+        toast.info(
+          "Your payment is still processing. Please check again shortly."
+        );
+      } else {
+        toast.error(
+          result.error || "We could not confirm your payment."
+        );
+      }
+    } catch (error) {
+      console.error("Billing callback failed:", error);
+      toast.error("Unable to confirm your payment right now.");
+    } finally {
+      window.history.replaceState(
+        {},
+        "",
+        window.location.pathname
+      );
+    }
+  })();
+}, []);
 
   const checkout = async (id: PlanId) => {
     if (id === "free" || id === plan) return;
