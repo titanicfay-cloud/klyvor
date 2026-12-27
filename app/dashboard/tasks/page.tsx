@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Plus, Search, Circle, Clock, CheckCircle2 } from "lucide-react";
 import TaskList from "@/components/features/tasks/TaskList";
 import TaskModal from "@/components/features/tasks/TaskModal";
+import { notifyTaskEventAction } from "@/app/actions/tasks";
 
 export default function TasksPage() {
   const supabase = createClient();
@@ -141,42 +142,74 @@ export default function TasksPage() {
       completed_at: status === "completed" ? new Date().toISOString() : null,
     };
 
-    if (editingTask) {
+        if (editingTask) {
       const { error } = await supabase
         .from("tasks")
         .update(taskData)
         .eq("id", editingTask.id);
 
-      if (error) toast.error("Error.");
-      else toast.success("Updated.");
+      if (error) {
+        toast.error("Could not update task.");
+      } else {
+        toast.success("Updated.");
+
+        if (editingTask.status !== status) {
+          await notifyTaskEventAction({
+            event: status === "completed" ? "completed" : "status_changed",
+            title: title.trim(),
+            status,
+          });
+        }
+      }
     } else {
       const { error } = await supabase
         .from("tasks")
         .insert([{ ...taskData, user_id: user.id }]);
 
-      if (error) toast.error("Error.");
-      else toast.success("Created.");
-    }
+      if (error) {
+        toast.error("Could not create task.");
+      } else {
+        toast.success("Created.");
+        await notifyTaskEventAction({
+          event: "created",
+          title: title.trim(),
+        });
+      }
+        }
 
     setIsSubmitting(false);
     setIsModalOpen(false);
     fetchData();
   };
 
-  const handleToggleComplete = async (task: any) => {
+    const handleToggleComplete = async (task: any) => {
     const newStatus = task.status === "completed" ? "todo" : "completed";
 
-    setTasks(tasks.map((t) =>
-      t.id === task.id ? { ...t, status: newStatus } : t
-    ));
-
-    await supabase
+    const { error } = await supabase
       .from("tasks")
       .update({
         status: newStatus,
         completed_at: newStatus === "completed" ? new Date().toISOString() : null,
       })
       .eq("id", task.id);
+
+    if (error) {
+      toast.error("Could not update task.");
+      fetchData();
+      return;
+    }
+
+    setTasks((current) =>
+      current.map((t) =>
+        t.id === task.id ? { ...t, status: newStatus } : t
+      )
+    );
+
+    await notifyTaskEventAction({
+      event: newStatus === "completed" ? "completed" : "status_changed",
+      title: task.title,
+      status: newStatus,
+    });
   };
 
   const handleDelete = async (id: string) => {
@@ -206,9 +239,16 @@ export default function TasksPage() {
       .update({ status: "completed", completed_at: new Date().toISOString() })
       .in("id", ids);
 
-    if (error) toast.error("Could not update tasks.");
-    else toast.success("Tasks completed.");
-  };
+        if (error) {
+      toast.error("Could not update tasks.");
+      fetchData();
+    } else {
+      toast.success("Tasks completed.");
+      await notifyTaskEventAction({
+        event: "completed",
+        count: ids.length,
+      });
+        }
 
   const handleBulkStatus = async (ids: string[], next: string) => {
     setTasks(tasks.map((t) =>
@@ -223,7 +263,16 @@ export default function TasksPage() {
       })
       .in("id", ids);
 
-    if (error) toast.error("Could not update tasks.");
+        if (error) {
+      toast.error("Could not update tasks.");
+      fetchData();
+    } else {
+      await notifyTaskEventAction({
+        event: next === "completed" ? "completed" : "status_changed",
+        status: next,
+        count: ids.length,
+      });
+        }
   };
 
   const handleBulkDelete = async (ids: string[]) => {
