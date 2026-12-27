@@ -249,6 +249,7 @@ export default function TasksPage() {
         count: ids.length,
       });
         }
+      };
 
   const handleBulkStatus = async (ids: string[], next: string) => {
     setTasks(tasks.map((t) =>
