@@ -59,14 +59,20 @@ export async function middleware(request: NextRequest) {
       ) {
         const { data: sub } = await supabase
           .from("user_subscriptions")
-          .select("plan_id, status")
+          .select("plan_id, status, current_period_end")
           .eq("user_id", user.id)
           .single();
 
-        const planId = (
-          sub?.status === "active" ? sub.plan_id : "free"
-        ) as PlanId;
+        const subscriptionExpired =
+  sub?.current_period_end &&
+  new Date(sub.current_period_end).getTime() <= Date.now();
 
+const planId = (
+  sub?.status === "active" && !subscriptionExpired
+    ? sub.plan_id
+    : "free"
+) as PlanId;
+        
         if (!canAccessTool(planId, route.tool)) {
           return NextResponse.redirect(
             new URL("/dashboard/settings/billing", request.url)
