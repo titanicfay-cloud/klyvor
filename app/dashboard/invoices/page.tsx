@@ -36,6 +36,7 @@ export default function InvoicesPage() {
   const [clients, setClients] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
   const [contextProject, setContextProject] = useState<any>(null);
+  const [contextProposal, setContextProposal] = useState<any>(null);
   const [activeInvoice, setActiveInvoice] = useState<any>(null);
 
   const [data, setData] = useState<any>(emptyInvoice);
@@ -86,6 +87,32 @@ export default function InvoicesPage() {
       );
 
       setContextProject(matchedProject || null);
+      const requestedProposalId = new URLSearchParams(
+  window.location.search
+).get("proposalId");
+
+let matchedProposal = null;
+
+if (requestedProposalId && matchedProject) {
+  const { data: proposal } = await supabase
+    .from("proposals")
+    .select("id, title, total_amount, currency, client_id, project_id, status")
+    .eq("id", requestedProposalId)
+    .eq("user_id", user.id)
+    .eq("project_id", matchedProject.id)
+    .maybeSingle();
+
+  if (
+    proposal &&
+    ["accepted", "approved"].includes(
+      String(proposal.status || "").toLowerCase()
+    )
+  ) {
+    matchedProposal = proposal;
+  }
+}
+
+setContextProposal(matchedProposal);
     } catch (err: any) {
       console.error(err);
       toast.error("Something went wrong loading your data.");
@@ -99,17 +126,31 @@ export default function InvoicesPage() {
   }, []);
 
   const handleCreateNew = () => {
-    setActiveInvoice({ isNew: true });
+  const proposal = contextProposal;
 
-    setData({
-      ...emptyInvoice,
-      project_id: contextProject?.id || "none",
-      client_id: contextProject?.client_id || "none",
-    });
+  setActiveInvoice({ isNew: true });
 
-    setIsMobilePreviewOpen(false);
-  };
+  setData({
+    ...emptyInvoice,
+    project_id: contextProject?.id || "none",
+    client_id:
+      proposal?.client_id ||
+      contextProject?.client_id ||
+      "none",
+    currency: proposal?.currency || emptyInvoice.currency,
+    items: proposal
+      ? [
+          {
+            description: proposal.title || "Project services",
+            quantity: 1,
+            rate: Number(proposal.total_amount || 0),
+          },
+        ]
+      : emptyInvoice.items,
+  });
 
+  setIsMobilePreviewOpen(false);
+};
   const handleOpen = (inv: any) => {
     setActiveInvoice(inv);
 
