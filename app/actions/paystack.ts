@@ -64,7 +64,7 @@ export async function initializePaystackCheckout(
     const { data: currentSubscription, error: subscriptionError } =
       await supabase
         .from("user_subscriptions")
-        .select("plan_id, status")
+        .select("plan_id, status, current_period_end")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -72,12 +72,18 @@ export async function initializePaystackCheckout(
       return { error: "Unable to verify your current subscription." };
     }
 
-    if (
-      currentSubscription?.status === "active" &&
-      currentSubscription.plan_id === planId
-    ) {
-      return { error: "This is already your active plan." };
-    }
+    const currentPeriodIsValid =
+  currentSubscription?.current_period_end &&
+  new Date(currentSubscription.current_period_end).getTime() >
+    Date.now();
+
+if (
+  currentSubscription?.status === "active" &&
+  currentSubscription.plan_id === planId &&
+  currentPeriodIsValid
+) {
+  return { error: "This is already your active plan." };
+}
 
     if (!process.env.PAYSTACK_SECRET_KEY) {
       return { error: "Payment service is not configured." };
