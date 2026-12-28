@@ -5,6 +5,13 @@ import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
   ChevronLeft,
   ChevronRight,
   Calendar as CalendarIcon,
@@ -35,6 +42,8 @@ interface Project {
   name: string;
   target_date: string;
   status: string;
+
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 }
 
 export default function CalendarPage() {
@@ -226,7 +235,7 @@ export default function CalendarPage() {
           ))}
         </div>
 
-        <div className="grid grid-cols-7">
+                <div className="grid grid-cols-7">
           {calendarDays.map((day) => {
             const events = getEventsForDay(day);
             const dayString = format(day, "yyyy-MM-dd");
@@ -241,15 +250,35 @@ export default function CalendarPage() {
             const hasEvents =
               events.tasks.length > 0 || events.projects.length > 0;
 
+            const compactEvents = [
+              ...events.projects.map((project) => ({
+                id: project.id,
+                overdue: isProjectOverdue(project),
+                completed: ["completed", "cancelled", "canceled", "archived"].includes(
+                  String(project.status || "").toLowerCase()
+                ),
+              })),
+              ...events.tasks.map((task) => ({
+                id: task.id,
+                overdue: isTaskOverdue(task),
+                completed: task.status === "completed",
+              })),
+            ];
+
+            const isSelected =
+              selectedDate &&
+              format(selectedDate, "yyyy-MM-dd") === dayString;
+
             return (
               <div
                 key={dayString}
                 className={[
-                  "min-w-0 min-h-[100px] sm:min-h-[140px] md:min-h-[155px]",
+                  "min-w-0 min-h-[76px] sm:min-h-[140px] md:min-h-[155px]",
                   "border-b border-r border-[#27344B] p-1 sm:p-2",
                   "transition-colors",
                   isCurrentDay ? "bg-primary/10" : "bg-[#111A2E]",
                   !isCurrentMonth ? "opacity-40" : "",
+                  isSelected ? "ring-1 ring-inset ring-primary" : "",
                   hasOverdue
                     ? "bg-[#EF4444]/10 animate-pulse"
                     : hasEvents
@@ -258,26 +287,60 @@ export default function CalendarPage() {
                 ].join(" ")}
               >
                 <div className="flex justify-between items-center mb-2">
-                  <span
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDate(day)}
+                    aria-label={`View events for ${format(day, "MMMM d, yyyy")}`}
                     className={[
                       "w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center",
-                      "text-xs sm:text-sm font-semibold",
+                      "text-xs sm:text-sm font-semibold transition-colors",
                       isCurrentDay
                         ? "bg-primary text-[#0B1020]"
-                        : "text-[#C7D0E0]",
+                        : "text-[#C7D0E0] hover:bg-[#27344B]",
                     ].join(" ")}
                   >
                     {format(day, "d")}
-                  </span>
+                  </button>
 
                   {hasEvents && (
                     <span className="text-[9px] sm:text-[10px] text-[#94A3B8]">
-                      {events.tasks.length + events.projects.length}
+                      {compactEvents.length}
                     </span>
                   )}
                 </div>
 
-                <div className="space-y-1 overflow-y-auto max-h-[105px] sm:max-h-[110px] hide-scrollbar">
+                {/* Compact event indicators for mobile */}
+                {hasEvents && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDate(day)}
+                    aria-label={`View ${compactEvents.length} events on ${format(day, "MMMM d")}`}
+                    className="sm:hidden flex flex-wrap items-center gap-1 w-full min-h-7 rounded-md px-1 py-1 hover:bg-[#27344B]/60"
+                  >
+                    {compactEvents.slice(0, 4).map((event) => (
+                      <span
+                        key={event.id}
+                        className={[
+                          "w-2 h-2 rounded-full shrink-0",
+                          event.completed
+                            ? "bg-[#64748B]"
+                            : event.overdue
+                              ? "bg-[#EF4444] animate-pulse"
+                              : "bg-[#22C55E]",
+                        ].join(" ")}
+                      />
+                    ))}
+
+                    {compactEvents.length > 4 && (
+                      <span className="text-[9px] text-[#C7D0E0]">
+                        +{compactEvents.length - 4}
+                      </span>
+                    )}
+                  </button>
+                )}
+
+                {/* Full event names remain visible on larger screens */}
+                <div className="hidden sm:block space-y-1 overflow-y-auto max-h-[110px] hide-scrollbar">
                   {events.projects.map((project) => {
                     const overdue = isProjectOverdue(project);
 
@@ -287,7 +350,7 @@ export default function CalendarPage() {
                         href={`/dashboard/projects/${project.id}`}
                         title={`Open project: ${project.name}`}
                         className={[
-                          "block rounded px-1.5 py-1 text-[9px] sm:text-[11px]",
+                          "block rounded px-1.5 py-1 text-[11px]",
                           "font-medium truncate border transition-colors",
                           overdue
                             ? "bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/60 animate-pulse"
@@ -301,6 +364,162 @@ export default function CalendarPage() {
                       </Link>
                     );
                   })}
+
+                  {events.tasks.map((task) => {
+                    const overdue = isTaskOverdue(task);
+
+                    return (
+                      <Link
+                        key={task.id}
+                        href={`/dashboard/tasks?taskId=${task.id}`}
+                        title={`Open task: ${task.title}`}
+                        className={[
+                          "block rounded px-1.5 py-1 text-[11px]",
+                          "font-medium truncate border transition-colors",
+                          task.status === "completed"
+                            ? "bg-[#0B1020] text-[#64748B] border-[#27344B] line-through"
+                            : overdue
+                              ? "bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/60 animate-pulse"
+                              : "bg-[#22C55E]/10 text-[#86EFAC] border-[#22C55E]/30 hover:bg-[#22C55E]/20",
+                        ].join(" ")}
+                      >
+                        <span className="inline-flex items-center gap-1 min-w-0">
+                          <CheckSquare size={11} className="shrink-0" />
+                          <span className="truncate">{task.title}</span>
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Full event details for the selected date */}
+      <Sheet
+        open={!!selectedDate}
+        onOpenChange={(open) => {
+          if (!open) setSelectedDate(null);
+        }}
+      >
+        <SheetContent
+          side="bottom"
+          showCloseButton
+          className="max-h-[78vh] overflow-y-auto rounded-t-2xl border border-[#27344B] bg-[#0B1020] p-0 text-white"
+        >
+          {selectedDate && (
+            <>
+              <SheetHeader className="border-b border-[#27344B] px-5 py-5">
+                <SheetTitle className="text-lg font-bold text-white">
+                  {format(selectedDate, "EEEE, MMMM d")}
+                </SheetTitle>
+                <SheetDescription className="text-[#94A3B8]">
+                  {(() => {
+                    const selectedEvents = getEventsForDay(selectedDate);
+                    const total =
+                      selectedEvents.tasks.length +
+                      selectedEvents.projects.length;
+
+                    return total === 0
+                      ? "No tasks or project milestones scheduled."
+                      : `${total} scheduled ${total === 1 ? "item" : "items"}`;
+                  })()}
+                </SheetDescription>
+              </SheetHeader>
+
+              <div className="space-y-3 px-5 py-4 pb-8">
+                {getEventsForDay(selectedDate).projects.map((project) => {
+                  const overdue = isProjectOverdue(project);
+
+                  return (
+                    <Link
+                      key={project.id}
+                      href={`/dashboard/projects/${project.id}`}
+                      className="flex items-center gap-3 rounded-xl border border-[#27344B] bg-[#111A2E] p-4 transition-colors hover:border-primary/50"
+                    >
+                      <FolderKanban
+                        size={19}
+                        className="shrink-0 text-[#7C5CFC]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-sm font-semibold text-white">
+                          {project.name}
+                        </p>
+                        <p className="mt-1 text-xs text-[#94A3B8]">
+                          Project milestone
+                        </p>
+                      </div>
+                      <span
+                        className={[
+                          "shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold",
+                          overdue
+                            ? "bg-[#EF4444]/15 text-[#FCA5A5]"
+                            : "bg-[#22C55E]/10 text-[#86EFAC]",
+                        ].join(" ")}
+                      >
+                        {overdue ? "Overdue" : "On schedule"}
+                      </span>
+                    </Link>
+                  );
+                })}
+
+                {getEventsForDay(selectedDate).tasks.map((task) => {
+                  const overdue = isTaskOverdue(task);
+
+                  return (
+                    <Link
+                      key={task.id}
+                      href={`/dashboard/tasks?taskId=${task.id}`}
+                      className="flex items-center gap-3 rounded-xl border border-[#27344B] bg-[#111A2E] p-4 transition-colors hover:border-primary/50"
+                    >
+                      <CheckSquare
+                        size={19}
+                        className="shrink-0 text-[#22C55E]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-sm font-semibold text-white">
+                          {task.title}
+                        </p>
+                        <p className="mt-1 text-xs text-[#94A3B8]">
+                          Task
+                        </p>
+                      </div>
+                      <span
+                        className={[
+                          "shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold",
+                          task.status === "completed"
+                            ? "bg-[#27344B] text-[#94A3B8]"
+                            : overdue
+                              ? "bg-[#EF4444]/15 text-[#FCA5A5]"
+                              : "bg-[#22C55E]/10 text-[#86EFAC]",
+                        ].join(" ")}
+                      >
+                        {task.status === "completed"
+                          ? "Completed"
+                          : overdue
+                            ? "Overdue"
+                            : "On schedule"}
+                      </span>
+                    </Link>
+                  );
+                })}
+
+                {(() => {
+                  const selectedEvents = getEventsForDay(selectedDate);
+                  return selectedEvents.tasks.length === 0 &&
+                    selectedEvents.projects.length === 0 ? (
+                    <p className="py-8 text-center text-sm text-[#64748B]">
+                      Nothing scheduled for this date.
+                    </p>
+                  ) : null;
+                })()}
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
 
                   {events.tasks.map((task) => {
                     const overdue = isTaskOverdue(task);
