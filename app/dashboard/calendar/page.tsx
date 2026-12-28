@@ -1,15 +1,26 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { 
-  ChevronLeft, ChevronRight, Calendar as CalendarIcon, 
-  CheckSquare, FolderKanban, Loader2 
+import {
+  ChevronLeft,
+  ChevronRight,
+  Calendar as CalendarIcon,
+  CheckSquare,
+  FolderKanban,
+  Loader2,
 } from "lucide-react";
-import { 
-  format, addMonths, subMonths, startOfMonth, endOfMonth, 
-  eachDayOfInterval, isToday, parseISO 
+import {
+  format,
+  addMonths,
+  subMonths,
+  startOfMonth,
+  endOfMonth,
+  eachDayOfInterval,
+  isToday,
+  parseISO,
 } from "date-fns";
 
 interface Task {
@@ -36,18 +47,33 @@ export default function CalendarPage() {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        setLoading(false);
+        return;
+      }
 
       const [taskRes, projRes] = await Promise.all([
-        supabase.from("tasks").select("id, title, due_date, status").not("due_date", "is", null),
-        supabase.from("projects").select("id, name, target_date, status").not("target_date", "is", null)
+        supabase
+          .from("tasks")
+          .select("id, title, due_date, status")
+          .not("due_date", "is", null),
+        supabase
+          .from("projects")
+          .select("id, name, target_date, status")
+          .not("target_date", "is", null),
       ]);
 
       if (taskRes.data) setTasks(taskRes.data);
       if (projRes.data) setProjects(projRes.data);
+
       setLoading(false);
     };
+
     fetchData();
   }, [supabase]);
 
@@ -57,121 +83,316 @@ export default function CalendarPage() {
 
   const monthStart = startOfMonth(currentDate);
   const monthEnd = endOfMonth(currentDate);
-  const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd });
+
+  const calendarStart = new Date(monthStart);
+  calendarStart.setDate(monthStart.getDate() - monthStart.getDay());
+
+  const calendarEnd = new Date(monthEnd);
+  calendarEnd.setDate(monthEnd.getDate() + (6 - monthEnd.getDay()));
+
+  const calendarDays = eachDayOfInterval({
+    start: calendarStart,
+    end: calendarEnd,
+  });
+
+  const today = format(new Date(), "yyyy-MM-dd");
 
   const getEventsForDay = (day: Date) => {
     const dayStr = format(day, "yyyy-MM-dd");
-    const dayTasks = tasks.filter(t => t.due_date === dayStr);
-    const dayProjects = projects.filter(p => p.target_date === dayStr);
-    return { tasks: dayTasks, projects: dayProjects };
+
+    const dayTasks = tasks.filter((task) => task.due_date === dayStr);
+    const dayProjects = projects.filter(
+      (project) => project.target_date === dayStr
+    );
+
+    return {
+      tasks: dayTasks,
+      projects: dayProjects,
+    };
   };
 
-  // Mobile upcoming agenda
+  const isTaskOverdue = (task: Task) =>
+    task.due_date < today && task.status !== "completed";
+
+  const isProjectOverdue = (project: Project) =>
+    project.target_date < today &&
+    !["completed", "cancelled", "canceled", "archived"].includes(
+      String(project.status || "").toLowerCase()
+    );
+
   const upcomingEvents = [
-    ...tasks.map(t => ({ ...t, type: 'task', date: t.due_date, title: t.title })),
-    ...projects.map(p => ({ ...p, type: 'project', date: p.target_date, title: p.name }))
+    ...tasks.map((task) => ({
+      ...task,
+      type: "task" as const,
+      date: task.due_date,
+      title: task.title,
+    })),
+    ...projects.map((project) => ({
+      ...project,
+      type: "project" as const,
+      date: project.target_date,
+      title: project.name,
+    })),
   ]
-    .filter(e => new Date(e.date) >= new Date(new Date().setHours(0,0,0,0)))
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .filter((event) => event.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 10);
 
-  if (loading) return <div className="p-8 text-white flex items-center gap-2"><Loader2 className="animate-spin" /> Loading calendar...</div>;
+  if (loading) {
+    return (
+      <div className="p-8 text-white flex items-center gap-2">
+        <Loader2 className="animate-spin" />
+        Loading calendar...
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-20 animate-in fade-in duration-500">
-      
-      {/* Header */}
+    <div className="max-w-7xl mx-auto space-y-6 pb-20 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
-          <span className="text-primary font-bold text-xs tracking-[0.2em] uppercase mb-2 block">Productivity</span>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">Calendar & Deadlines</h1>
-          <p className="text-[#C7D0E0]">Keep all your task deadlines and project milestones in one view.</p>
+          <span className="text-primary font-bold text-xs tracking-[0.2em] uppercase mb-2 block">
+            Productivity
+          </span>
+
+          <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
+            Calendar & Deadlines
+          </h1>
+
+          <p className="text-[#C7D0E0]">
+            View every task deadline and project milestone in its calendar date.
+          </p>
         </div>
+
         <div className="flex items-center gap-2 bg-[#111A2E] p-1 rounded-lg border border-[#27344B]">
-          <Button variant="ghost" size="icon" onClick={prevMonth} className="h-8 w-8 text-white hover:bg-[#0B1020]"><ChevronLeft size={18} /></Button>
-          <span className="text-white font-semibold px-4 w-[140px] text-center">{format(currentDate, "MMMM yyyy")}</span>
-          <Button variant="ghost" size="icon" onClick={nextMonth} className="h-8 w-8 text-white hover:bg-[#0B1020]"><ChevronRight size={18} /></Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={prevMonth}
+            className="h-9 w-9 text-white hover:bg-[#0B1020]"
+            aria-label="Previous month"
+          >
+            <ChevronLeft size={18} />
+          </Button>
+
+          <span className="text-white font-semibold px-3 min-w-[145px] text-center">
+            {format(currentDate, "MMMM yyyy")}
+          </span>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={nextMonth}
+            className="h-9 w-9 text-white hover:bg-[#0B1020]"
+            aria-label="Next month"
+          >
+            <ChevronRight size={18} />
+          </Button>
         </div>
       </div>
 
-      <div className="flex gap-2 mb-4">
-         <Button onClick={goToToday} variant="outline" className="border-[#27344B] text-white hover:bg-[#111A2E]">Today</Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button
+          onClick={goToToday}
+          variant="outline"
+          className="border-[#27344B] text-white hover:bg-[#111A2E]"
+        >
+          Today
+        </Button>
+
+        <div className="flex flex-wrap items-center gap-3 text-xs text-[#94A3B8]">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#22C55E]" />
+            On schedule
+          </span>
+
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#EF4444] animate-pulse" />
+            Overdue
+          </span>
+        </div>
       </div>
 
-      {/* DESKTOP CALENDAR */}
-      <div className="hidden md:block bg-[#111A2E] border border-[#27344B] rounded-2xl overflow-hidden shadow-sm">
+      {/* Full monthly calendar */}
+      <section className="bg-[#111A2E] border border-[#27344B] rounded-2xl overflow-hidden shadow-sm">
         <div className="grid grid-cols-7 border-b border-[#27344B] bg-[#0B1020]">
-          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => (
-            <div key={day} className="py-3 text-center text-xs font-semibold text-[#64748B] uppercase tracking-wider">{day}</div>
+          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+            <div
+              key={day}
+              className="py-3 text-center text-[10px] sm:text-xs font-semibold text-[#94A3B8] uppercase tracking-wider"
+            >
+              {day}
+            </div>
           ))}
         </div>
-        
-        <div className="grid grid-cols-7 auto-rows-[120px]">
-          {Array.from({ length: monthStart.getDay() }).map((_, i) => (
-            <div key={`empty-start-${i}`} className="border-b border-r border-[#27344B] bg-[#0B1020]/50 p-2"></div>
-          ))}
-          
-          {daysInMonth.map((day) => {
+
+        <div className="grid grid-cols-7">
+          {calendarDays.map((day) => {
             const events = getEventsForDay(day);
+            const dayString = format(day, "yyyy-MM-dd");
             const isCurrentDay = isToday(day);
-            
+            const isCurrentMonth =
+              day.getMonth() === currentDate.getMonth();
+
+            const hasOverdue =
+              events.tasks.some(isTaskOverdue) ||
+              events.projects.some(isProjectOverdue);
+
+            const hasEvents =
+              events.tasks.length > 0 || events.projects.length > 0;
+
             return (
-              <div key={day.toString()} className={`border-b border-r border-[#27344B] p-2 transition-colors hover:bg-[#0B1020] ${isCurrentDay ? 'bg-primary/5' : ''}`}>
-                <div className="flex justify-between items-start mb-2">
-                  <span className={`text-sm font-semibold w-7 h-7 flex items-center justify-center rounded-full ${isCurrentDay ? 'bg-primary text-[#0B1020]' : 'text-[#C7D0E0]'}`}>
+              <div
+                key={dayString}
+                className={[
+                  "min-w-0 min-h-[100px] sm:min-h-[140px] md:min-h-[155px]",
+                  "border-b border-r border-[#27344B] p-1 sm:p-2",
+                  "transition-colors",
+                  isCurrentDay ? "bg-primary/10" : "bg-[#111A2E]",
+                  !isCurrentMonth ? "opacity-40" : "",
+                  hasOverdue
+                    ? "bg-[#EF4444]/10 animate-pulse"
+                    : hasEvents
+                      ? "bg-[#22C55E]/[0.06]"
+                      : "",
+                ].join(" ")}
+              >
+                <div className="flex justify-between items-center mb-2">
+                  <span
+                    className={[
+                      "w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center",
+                      "text-xs sm:text-sm font-semibold",
+                      isCurrentDay
+                        ? "bg-primary text-[#0B1020]"
+                        : "text-[#C7D0E0]",
+                    ].join(" ")}
+                  >
                     {format(day, "d")}
                   </span>
+
+                  {hasEvents && (
+                    <span className="text-[9px] sm:text-[10px] text-[#94A3B8]">
+                      {events.tasks.length + events.projects.length}
+                    </span>
+                  )}
                 </div>
-                <div className="space-y-1 overflow-y-auto max-h-[80px] hide-scrollbar">
-                  {events.projects.map(p => (
-                    <div key={p.id} className="text-[10px] bg-[#111A2E] text-[#7C5CFC] border border-[#7C5CFC] px-1.5 py-0.5 rounded truncate flex items-center gap-1">
-                      <FolderKanban size={10} /> {p.name}
-                    </div>
-                  ))}
-                  {events.tasks.map(t => (
-                    <div key={t.id} className={`text-[10px] border px-1.5 py-0.5 rounded truncate flex items-center gap-1 ${t.status === 'completed' ? 'bg-[#0B1020] text-[#22C55E] border-[#22C55E] line-through' : 'bg-[#0B1020] text-[#00D4FF] border-[#00D4FF]'}`}>
-                      <CheckSquare size={10} /> {t.title}
-                    </div>
-                  ))}
+
+                <div className="space-y-1 overflow-y-auto max-h-[105px] sm:max-h-[110px] hide-scrollbar">
+                  {events.projects.map((project) => {
+                    const overdue = isProjectOverdue(project);
+
+                    return (
+                      <Link
+                        key={project.id}
+                        href={`/dashboard/projects/${project.id}`}
+                        title={`Open project: ${project.name}`}
+                        className={[
+                          "block rounded px-1.5 py-1 text-[9px] sm:text-[11px]",
+                          "font-medium truncate border transition-colors",
+                          overdue
+                            ? "bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/60 animate-pulse"
+                            : "bg-[#22C55E]/10 text-[#86EFAC] border-[#22C55E]/30 hover:bg-[#22C55E]/20",
+                        ].join(" ")}
+                      >
+                        <span className="inline-flex items-center gap-1 min-w-0">
+                          <FolderKanban size={11} className="shrink-0" />
+                          <span className="truncate">{project.name}</span>
+                        </span>
+                      </Link>
+                    );
+                  })}
+
+                  {events.tasks.map((task) => {
+                    const overdue = isTaskOverdue(task);
+
+                    return (
+                      <Link
+                        key={task.id}
+                        href={`/dashboard/tasks?taskId=${task.id}`}
+                        title={`Open task: ${task.title}`}
+                        className={[
+                          "block rounded px-1.5 py-1 text-[9px] sm:text-[11px]",
+                          "font-medium truncate border transition-colors",
+                          task.status === "completed"
+                            ? "bg-[#0B1020] text-[#64748B] border-[#27344B] line-through"
+                            : overdue
+                              ? "bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/60 animate-pulse"
+                              : "bg-[#22C55E]/10 text-[#86EFAC] border-[#22C55E]/30 hover:bg-[#22C55E]/20",
+                        ].join(" ")}
+                      >
+                        <span className="inline-flex items-center gap-1 min-w-0">
+                          <CheckSquare size={11} className="shrink-0" />
+                          <span className="truncate">{task.title}</span>
+                        </span>
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             );
           })}
-          
-          {Array.from({ length: 6 - monthEnd.getDay() }).map((_, i) => (
-            <div key={`empty-end-${i}`} className="border-b border-r border-[#27344B] bg-[#0B1020]/50 p-2"></div>
-          ))}
         </div>
-      </div>
+      </section>
 
-      {/* MOBILE AGENDA */}
-      <div className="md:hidden space-y-4">
-        <div className="bg-[#111A2E] border border-[#27344B] rounded-xl p-4">
-          <h2 className="text-white font-bold mb-4 flex items-center gap-2"><CalendarIcon size={18} className="text-primary"/> Upcoming Agenda</h2>
-          {upcomingEvents.length === 0 ? (
-            <p className="text-sm text-[#64748B] text-center py-4">No upcoming deadlines.</p>
-          ) : (
-            <div className="space-y-3">
-              {upcomingEvents.map((event, i) => (
-                <div key={i} className="flex items-start gap-3 p-3 bg-[#0B1020] border border-[#27344B] rounded-lg">
-                  <div className="w-10 text-center shrink-0">
-                    <p className="text-xs text-[#64748B] uppercase">{format(parseISO(event.date), "MMM")}</p>
-                    <p className="text-lg font-bold text-white leading-tight">{format(parseISO(event.date), "dd")}</p>
+      {/* Upcoming agenda */}
+      <section className="bg-[#111A2E] border border-[#27344B] rounded-xl p-4 sm:p-5">
+        <h2 className="text-white font-bold mb-4 flex items-center gap-2">
+          <CalendarIcon size={18} className="text-primary" />
+          Upcoming Agenda
+        </h2>
+
+        {upcomingEvents.length === 0 ? (
+          <p className="text-sm text-[#64748B] text-center py-4">
+            No upcoming deadlines.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {upcomingEvents.map((event) => {
+              const href =
+                event.type === "project"
+                  ? `/dashboard/projects/${event.id}`
+                  : `/dashboard/tasks?taskId=${event.id}`;
+
+              return (
+                <Link
+                  key={`${event.type}-${event.id}`}
+                  href={href}
+                  className="flex items-center gap-3 p-3 bg-[#0B1020] border border-[#27344B] rounded-lg hover:border-primary/50 transition-colors"
+                >
+                  <div className="w-11 text-center shrink-0">
+                    <p className="text-xs text-[#64748B] uppercase">
+                      {format(parseISO(event.date), "MMM")}
+                    </p>
+                    <p className="text-lg font-bold text-white leading-tight">
+                      {format(parseISO(event.date), "dd")}
+                    </p>
                   </div>
+
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      {event.type === 'project' ? <FolderKanban size={12} className="text-[#7C5CFC]" /> : <CheckSquare size={12} className="text-[#00D4FF]" />}
-                      <span className="text-xs font-semibold text-[#64748B] uppercase">{event.type}</span>
-                    </div>
-                    <p className="text-sm text-white font-medium truncate">{event.title}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+                      {event.type === "project" ? (
+                        <FolderKanban size={12} className="text-[#7C5CFC]" />
+                      ) : (
+                        <CheckSquare size={12} className="text-[#22C55E]" />
+                      )}
 
+                      <span className="text-xs font-semibold text-[#64748B] uppercase">
+                        {event.type === "project" ? "Project milestone" : "Task"}
+                      </span>
+                    </div>
+
+                    <p className="text-sm text-white font-medium truncate">
+                      {event.title}
+                    </p>
+                  </div>
+
+                  <ChevronRight size={16} className="text-[#64748B] shrink-0" />
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
