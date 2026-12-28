@@ -520,38 +520,7 @@ export default function CalendarPage() {
           )}
         </SheetContent>
       </Sheet>
-
-                  {events.tasks.map((task) => {
-                    const overdue = isTaskOverdue(task);
-
-                    return (
-                      <Link
-                        key={task.id}
-                        href={`/dashboard/tasks?taskId=${task.id}`}
-                        title={`Open task: ${task.title}`}
-                        className={[
-                          "block rounded px-1.5 py-1 text-[9px] sm:text-[11px]",
-                          "font-medium truncate border transition-colors",
-                          task.status === "completed"
-                            ? "bg-[#0B1020] text-[#64748B] border-[#27344B] line-through"
-                            : overdue
-                              ? "bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/60 animate-pulse"
-                              : "bg-[#22C55E]/10 text-[#86EFAC] border-[#22C55E]/30 hover:bg-[#22C55E]/20",
-                        ].join(" ")}
-                      >
-                        <span className="inline-flex items-center gap-1 min-w-0">
-                          <CheckSquare size={11} className="shrink-0" />
-                          <span className="truncate">{task.title}</span>
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      
 
       {/* Upcoming agenda */}
       <section className="bg-[#111A2E] border border-[#27344B] rounded-xl p-4 sm:p-5">
