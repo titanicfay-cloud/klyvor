@@ -5,6 +5,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const BRIEFING_TITLE = "Daily workspace briefing";
+const EXPIRY_TITLE = "Your KLYVOR plan expires in 7 days";
+const EXPIRY_LINK = "/dashboard/settings/billing";
 const PAGE_SIZE = 1000;
 
 function localDate(date: Date, timezone: string) {
@@ -35,6 +37,13 @@ function addDays(date: string, days: number) {
   const result = new Date(`${date}T00:00:00.000Z`);
   result.setUTCDate(result.getUTCDate() + days);
   return result.toISOString().slice(0, 10);
+}
+
+function readableDate(date: string, timezone: string) {
+  return new Intl.DateTimeFormat("en", {
+    timeZone: timezone,
+    dateStyle: "long",
+  }).format(new Date(`${date}T12:00:00.000Z`));
 }
 
 export async function GET(request: Request) {
@@ -76,7 +85,7 @@ export async function GET(request: Request) {
 
   try {
     const fetchAll = async (
-      table: "tasks" | "projects",
+      table: "tasks" | "projects" | "user_subscriptions",
       columns: string
     ) => {
       const rows: any[] = [];
@@ -97,19 +106,18 @@ export async function GET(request: Request) {
       return rows;
     };
 
-    const [tasks, projects, preferences] = await Promise.all([
-      fetchAll(
-        "tasks",
-        "user_id,title,due_date,status,priority"
-      ),
-      fetchAll(
-        "projects",
-        "user_id,name,target_date,status"
-      ),
-      supabase
-        .from("user_preferences")
-        .select("user_id,timezone"),
-    ]);
+    const [tasks, projects, subscriptions, preferences] =
+      await Promise.all([
+        fetchAll("tasks", "user_id,title,due_date,status,priority"),
+        fetchAll("projects", "user_id,name,target_date,status"),
+        fetchAll(
+          "user_subscriptions",
+          "id,user_id,plan_id,status,current_period_end"
+        ),
+        supabase
+          .from("user_preferences")
+          .select("user_id,timezone"),
+      ]);
 
     if (preferences.error) throw preferences.error;
 
@@ -120,10 +128,102 @@ export async function GET(request: Request) {
       ])
     );
 
+    const now = new Date();
+    let sent = 0;
+    let skipped = 0;
+    let expiryRemindersSent = 0;
+    let subscriptionsExpired = 0;
+
+    // Subscription expiry and seven-day reminders.
+    for (const subscription of subscriptions) {
+      if (
+        !subscription.user_id ||
+        subscription.plan_id === "free" ||
+        !subscription.current_period_end
+      ) {
+        continue;
+      }
+
+      const endDate = new Date(subscription.current_period_end);
+
+      if (Number.isNaN(endDate.getTime())) continue;
+
+      // Expired subscriptions lose paid status.
+      // User data is never deleted or modified here.
+      if (
+        subscription.status === "active" &&
+        endDate.getTime() <= now.getTime()
+      ) {
+        const { error } = await supabase
+          .from("user_subscriptions")
+          .update({
+            status: "canceled",
+            updated_at: now.toISOString(),
+          })
+          .eq("id", subscription.id)
+          .eq("status", "active");
+
+        if (error) throw error;
+
+        subscriptionsExpired++;
+        continue;
+      }
+
+      if (subscription.status !== "active") continue;
+
+      const timezone = validTimezone(
+        preferenceMap.get(subscription.user_id)
+      );
+
+      const today = localDate(now, timezone);
+      const expiryDay = localDate(endDate, timezone);
+
+      if (expiryDay !== addDays(today, 7)) continue;
+
+      const expiryText = readableDate(expiryDay, timezone);
+      const reminderBody =
+        `Your paid KLYVOR plan is scheduled to expire on ${expiryText}. ` +
+        "Renew before then to keep uninterrupted access to your paid tools.";
+
+      // The expiry date in the body identifies this exact subscription period.
+      const { data: existingReminder, error: reminderCheckError } =
+        await supabase
+          .from("notifications")
+          .select("id")
+          .eq("user_id", subscription.user_id)
+          .eq("title", EXPIRY_TITLE)
+          .eq("body", reminderBody)
+          .limit(1)
+          .maybeSingle();
+
+      if (reminderCheckError) throw reminderCheckError;
+      if (existingReminder) continue;
+
+      const { error: reminderInsertError } = await supabase
+        .from("notifications")
+        .insert({
+          user_id: subscription.user_id,
+          audience: "user",
+          title: EXPIRY_TITLE,
+          body: reminderBody,
+          link: EXPIRY_LINK,
+          created_by: subscription.user_id,
+        });
+
+      if (reminderInsertError) throw reminderInsertError;
+
+      expiryRemindersSent++;
+    }
+
+    // Existing daily workspace briefing.
     const userIds = new Set<string>();
 
     for (const task of tasks) {
-      if (task.user_id && task.due_date && task.status !== "completed") {
+      if (
+        task.user_id &&
+        task.due_date &&
+        task.status !== "completed"
+      ) {
         userIds.add(task.user_id);
       }
     }
@@ -137,10 +237,6 @@ export async function GET(request: Request) {
         userIds.add(project.user_id);
       }
     }
-
-    const now = new Date();
-    let sent = 0;
-    let skipped = 0;
 
     for (const userId of userIds) {
       const timezone = validTimezone(preferenceMap.get(userId));
@@ -164,11 +260,9 @@ export async function GET(request: Request) {
       const overdueTasks = userTasks.filter(
         (task) => task.due_date < today
       );
-
       const todayTasks = userTasks.filter(
         (task) => task.due_date === today
       );
-
       const upcomingTasks = userTasks.filter(
         (task) => task.due_date > today && task.due_date <= horizon
       );
@@ -176,11 +270,9 @@ export async function GET(request: Request) {
       const overdueProjects = userProjects.filter(
         (project) => project.target_date < today
       );
-
       const todayProjects = userProjects.filter(
         (project) => project.target_date === today
       );
-
       const upcomingProjects = userProjects.filter(
         (project) =>
           project.target_date > today &&
@@ -195,13 +287,11 @@ export async function GET(request: Request) {
         todayProjects.length +
         upcomingProjects.length;
 
-      // Avoid sending empty daily notifications.
       if (total === 0) {
         skipped++;
         continue;
       }
 
-      // Prevent duplicate briefings for the same local calendar day.
       const { data: recentBriefings, error: recentError } =
         await supabase
           .from("notifications")
@@ -225,45 +315,31 @@ export async function GET(request: Request) {
         continue;
       }
 
-      const taskCount =
-        overdueTasks.length +
-        todayTasks.length +
-        upcomingTasks.length;
-
-      const projectCount =
-        overdueProjects.length +
-        todayProjects.length +
-        upcomingProjects.length;
-
       const parts: string[] = [];
 
       if (overdueTasks.length) {
         parts.push(`${overdueTasks.length} overdue task(s)`);
       }
-
       if (todayTasks.length) {
         parts.push(`${todayTasks.length} task(s) due today`);
       }
-
       if (upcomingTasks.length) {
         parts.push(`${upcomingTasks.length} task(s) due within 3 days`);
       }
-
       if (overdueProjects.length) {
         parts.push(`${overdueProjects.length} overdue project deadline(s)`);
       }
-
       if (todayProjects.length) {
         parts.push(`${todayProjects.length} project deadline(s) today`);
       }
-
       if (upcomingProjects.length) {
         parts.push(
           `${upcomingProjects.length} project deadline(s) within 3 days`
         );
       }
 
-      const body = `${parts.join(". ")}. Review your priorities and plan your next steps.`;
+      const body =
+        `${parts.join(". ")}. Review your priorities and plan your next steps.`;
 
       const { error: insertError } = await supabase
         .from("notifications")
@@ -272,7 +348,8 @@ export async function GET(request: Request) {
           audience: "user",
           title: BRIEFING_TITLE,
           body,
-          link: taskCount > 0
+          link: overdueTasks.length + todayTasks.length +
+            upcomingTasks.length > 0
             ? "/dashboard/tasks"
             : "/dashboard/projects",
           created_by: userId,
@@ -286,13 +363,15 @@ export async function GET(request: Request) {
     return Response.json({
       success: true,
       briefingsSent: sent,
+      expiryRemindersSent,
+      subscriptionsExpired,
       usersSkipped: skipped,
     });
   } catch (error) {
     console.error("Deadline briefing error:", error);
 
     return Response.json(
-      { error: "The daily workspace briefing could not be completed." },
+      { error: "The scheduled workspace and subscription checks could not be completed." },
       { status: 500 }
     );
   }
