@@ -19,7 +19,6 @@ import {
   Wallet,
   FileUser,
   Lock,
-  ShieldAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { canAccessTool, PlanId, ToolId } from "@/lib/plans";
@@ -222,15 +221,6 @@ export default function HubNavigation({
 
   const currentPlan = (planId || "free") as PlanId;
 
-  const isStaff = ["owner", "admin", "support"].includes(role);
-
-  const staffHref =
-    role === "owner"
-      ? "/admin"
-      : role === "admin"
-        ? "/admin/admin-workspace"
-        : "/admin/support-workspace";
-
   return (
     <div className="sticky top-16 z-20 border-b border-white/10 bg-[#09090B]/95 backdrop-blur-xl">
       {/* Category navigation */}
@@ -300,16 +290,6 @@ export default function HubNavigation({
             })}
           </nav>
 
-          {isStaff && (
-            <Link
-              href={staffHref}
-              title="Staff Portal"
-              className="hidden shrink-0 items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/15 sm:inline-flex"
-            >
-              <ShieldAlert size={14} />
-              Staff Portal
-            </Link>
-          )}
         </div>
       </div>
 
