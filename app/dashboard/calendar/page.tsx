@@ -43,12 +43,12 @@ interface Project {
   target_date: string;
   status: string;
 
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 }
 
 export default function CalendarPage() {
   const supabase = createClient();
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
