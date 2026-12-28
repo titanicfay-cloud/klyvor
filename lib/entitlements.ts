@@ -1,3 +1,4 @@
+
 import { createClient } from "@/lib/supabase/server";
 import {
   PLAN_CONFIG,
@@ -8,25 +9,33 @@ import {
   getRequiredPlanName,
 } from "@/lib/plans";
 
-export async function getUserEntitlements(userId: string): Promise<Entitlements> {
+export async function getUserEntitlements(
+  userId: string
+): Promise<Entitlements> {
   const supabase = await createClient();
+
   const { data: subscription } = await supabase
     .from("user_subscriptions")
-    .select("plan_id, status")
+    .select("plan_id, status, current_period_end")
     .eq("user_id", userId)
-    .single();
+    .maybeSingle();
 
-  if (!subscription || subscription.status !== "active") {
-    return PLAN_CONFIG["free"];
+  const expired =
+    subscription?.current_period_end &&
+    new Date(subscription.current_period_end).getTime() <= Date.now();
+
+  if (
+    !subscription ||
+    subscription.status !== "active" ||
+    expired
+  ) {
+    return PLAN_CONFIG.free;
   }
 
   const planId = subscription.plan_id as PlanId;
-  return PLAN_CONFIG[planId] || PLAN_CONFIG["free"];
+  return PLAN_CONFIG[planId] || PLAN_CONFIG.free;
 }
 
-/**
- * Check if user can access a specific tool
- */
 export async function checkToolAccess(
   userId: string,
   tool: ToolId
@@ -40,6 +49,7 @@ export async function checkToolAccess(
       message: `This tool requires the ${getRequiredPlanName(tool)} plan or higher. Please upgrade.`,
     };
   }
+
   return { allowed: true };
 }
 
@@ -49,6 +59,7 @@ export async function canCreateResource(
 ): Promise<{ allowed: boolean; limit: number; message?: string }> {
   const supabase = await createClient();
   const entitlements = await getUserEntitlements(userId);
+
   let currentCount = 0;
   let limit = 0;
 
@@ -57,6 +68,7 @@ export async function canCreateResource(
       .from("projects")
       .select("*", { count: "exact", head: true })
       .eq("user_id", userId);
+
     currentCount = count || 0;
     limit = entitlements.max_projects;
   } else if (resource === "clients") {
@@ -64,13 +76,15 @@ export async function canCreateResource(
       .from("clients")
       .select("*", { count: "exact", head: true })
       .eq("user_id", userId);
+
     currentCount = count || 0;
     limit = entitlements.max_clients;
-  } else if (resource === "documents") {
+  } else {
     const { count } = await supabase
       .from("documents")
       .select("*", { count: "exact", head: true })
       .eq("user_id", userId);
+
     currentCount = count || 0;
     limit = entitlements.max_documents;
   }
@@ -82,5 +96,6 @@ export async function canCreateResource(
       message: `You have reached the limit of ${limit} ${resource} on your current plan. Please upgrade to create more.`,
     };
   }
+
   return { allowed: true, limit };
 }
