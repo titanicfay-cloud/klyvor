@@ -51,6 +51,7 @@ export default function ProposalsPage() {
   const [editingProposal, setEditingProposal] = useState<any>(null);
   const [isLocked, setIsLocked] = useState(false);
   const [contextProject, setContextProject] = useState<any>(null);
+  const [contextClient, setContextClient] = useState<any>(null);
   const [convertingId, setConvertingId] = useState<string | null>(null);
 
   const fetchData = async () => {
@@ -93,6 +94,15 @@ export default function ProposalsPage() {
 
     setProposals(propRes.data || []);
     setClients(clientRes.data || []);
+    const requestedClientId = new URLSearchParams(
+  window.location.search
+).get("clientId");
+
+const matchedClient = (clientRes.data || []).find(
+  (client: any) => client.id === requestedClientId
+);
+
+setContextClient(matchedClient || null);
 
     const loadedProjects = projectRes.data || [];
     setProjects(loadedProjects);
@@ -197,7 +207,11 @@ export default function ProposalsPage() {
           clients={clients}
           projects={projects}
           defaultProjectId={contextProject?.id || "none"}
-          defaultClientId={contextProject?.client_id || "none"}
+          defaultClientId={
+  contextProject?.client_id ||
+  contextClient?.id ||
+  "none"
+          }
           onSave={handleSave}
           onCancel={handleCancel}
         />
