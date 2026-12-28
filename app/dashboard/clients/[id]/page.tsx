@@ -593,7 +593,7 @@ export default function ClientDetailsPage() {
                 Proposals associated with this client.
               </p>
             </div>
-            <Link href="/dashboard/proposals">
+            <Link href={`/dashboard/proposals?clientId=${client.id}`}>              
               <Button className="bg-klyvor-gradient text-white">
                 <FileText size={16} className="mr-2" /> Open Proposals
               </Button>
@@ -651,7 +651,7 @@ export default function ClientDetailsPage() {
                 Billing records associated with this client.
               </p>
             </div>
-            <Link href="/dashboard/invoices">
+            <Link href={`/dashboard/invoices?clientId=${client.id}`}>
               <Button className="bg-klyvor-gradient text-white">
                 <Receipt size={16} className="mr-2" /> Open Invoices
               </Button>
