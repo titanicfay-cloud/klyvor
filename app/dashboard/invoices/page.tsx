@@ -37,6 +37,7 @@ export default function InvoicesPage() {
   const [projects, setProjects] = useState<any[]>([]);
   const [contextProject, setContextProject] = useState<any>(null);
   const [contextProposal, setContextProposal] = useState<any>(null);
+  const [contextClient, setContextClient] = useState<any>(null);
   const [activeInvoice, setActiveInvoice] = useState<any>(null);
 
   const [data, setData] = useState<any>(emptyInvoice);
@@ -113,6 +114,15 @@ if (requestedProposalId && matchedProject) {
 }
 
 setContextProposal(matchedProposal);
+      const requestedClientId = new URLSearchParams(
+  window.location.search
+).get("clientId");
+
+const matchedClient = (clientRes.data || []).find(
+  (client: any) => client.id === requestedClientId
+);
+
+setContextClient(matchedClient || null);
     } catch (err: any) {
       console.error(err);
       toast.error("Something went wrong loading your data.");
@@ -136,6 +146,7 @@ setContextProposal(matchedProposal);
     client_id:
       proposal?.client_id ||
       contextProject?.client_id ||
+      contextClient?.id ||
       "none",
     currency: proposal?.currency || emptyInvoice.currency,
     items: proposal
@@ -151,6 +162,7 @@ setContextProposal(matchedProposal);
 
   setIsMobilePreviewOpen(false);
 };
+  
   const handleOpen = (inv: any) => {
     setActiveInvoice(inv);
 
