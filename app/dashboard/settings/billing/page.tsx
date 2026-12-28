@@ -306,15 +306,19 @@ export default function BillingPage() {
 
       const { data: subscription } = await supabase
         .from("user_subscriptions")
-        .select("plan_id, status")
+        .select("plan_id, status, current_period_end")
         .eq("user_id", user.id)
         .maybeSingle();
 
-      const currentPlan =
-        subscription?.status === "active"
-          ? subscription.plan_id
-          : "free";
+      const subscriptionExpired =
+  subscription?.current_period_end &&
+  new Date(subscription.current_period_end).getTime() <= Date.now();
 
+const currentPlan =
+  subscription?.status === "active" && !subscriptionExpired
+    ? subscription.plan_id
+    : "free";
+      
       const safePlan = PLAN_CONFIG[currentPlan as PlanId]
         ? (currentPlan as PlanId)
         : "free";
