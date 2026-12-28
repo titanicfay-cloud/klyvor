@@ -204,13 +204,24 @@ export async function verifyAndActivatePaystackTransaction(
   }
 
   const periodEnd = new Date(paidAt);
+const originalDay = periodEnd.getUTCDate();
+const monthsToAdd = billingInterval === "yearly" ? 12 : 1;
 
-  if (billingInterval === "yearly") {
-    periodEnd.setUTCFullYear(periodEnd.getUTCFullYear() + 1);
-  } else {
-    periodEnd.setUTCMonth(periodEnd.getUTCMonth() + 1);
-  }
+periodEnd.setUTCDate(1);
+periodEnd.setUTCMonth(periodEnd.getUTCMonth() + monthsToAdd);
 
+const lastDayOfTargetMonth = new Date(
+  Date.UTC(
+    periodEnd.getUTCFullYear(),
+    periodEnd.getUTCMonth() + 1,
+    0
+  )
+).getUTCDate();
+
+periodEnd.setUTCDate(
+  Math.min(originalDay, lastDayOfTargetMonth)
+);
+  
   const { data: activationResult, error: activationError } =
     await supabaseAdmin.rpc("activate_paystack_subscription", {
       p_provider_event_id: normalizedReference,
