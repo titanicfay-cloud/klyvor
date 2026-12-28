@@ -498,19 +498,58 @@ export default function ProjectDetailsPage() {
           )}
 
           {activeTab === "proposals" && (
-            <div className="space-y-2">
-              {proposals.length === 0 ? <p className="text-sm text-[#64748B] py-8 text-center">{emptyMessages.proposals}</p> :
-                proposals.map((proposal) => (
-                  <div key={proposal.id} className="bg-[#0B1020] border border-[#27344B] rounded-lg p-4 flex justify-between items-center gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm text-white truncate">{proposal.title || "Untitled Proposal"}</p>
-                      <p className="text-xs text-[#64748B] mt-1">{proposal.status || "Draft"}</p>
-                    </div>
-                    <span className="text-sm text-white shrink-0">{money(proposal.total_amount, proposal.currency)}</span>
-                  </div>
-                ))}
+  <div className="space-y-2">
+    {proposals.length === 0 ? (
+      <p className="text-sm text-[#64748B] py-8 text-center">
+        {emptyMessages.proposals}
+      </p>
+    ) : (
+      proposals.map((proposal) => {
+        const accepted = ["accepted", "approved"].includes(
+          String(proposal.status || "").toLowerCase()
+        );
+
+        return (
+          <div
+            key={proposal.id}
+            className="bg-[#0B1020] border border-[#27344B] rounded-lg p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3"
+          >
+            <div className="min-w-0">
+              <p className="text-sm text-white truncate">
+                {proposal.title || "Untitled Proposal"}
+              </p>
+              <p className="text-xs text-[#64748B] mt-1">
+                {String(proposal.status || "draft")
+                  .replace(/[_-]+/g, " ")
+                  .replace(/\b\w/g, (char: string) => char.toUpperCase())}
+              </p>
             </div>
-          )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-sm text-white">
+                {money(proposal.total_amount, proposal.currency)}
+              </span>
+
+              {accepted && (
+                <Link
+                  href={`/dashboard/invoices?projectId=${id}&proposalId=${proposal.id}`}
+                >
+                  <Button
+                    size="sm"
+                    className="bg-klyvor-gradient text-white"
+                  >
+                    <Plus size={14} className="mr-1" />
+                    Create Invoice
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
+        );
+      })
+    )}
+  </div>
+)}
 
           {activeTab === "invoices" && (
             <div className="space-y-2">
