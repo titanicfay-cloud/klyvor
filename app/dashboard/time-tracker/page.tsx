@@ -144,12 +144,14 @@ export default function TimeTrackerPage() {
         </h2>
 
         <TimeEntryList
-          entries={entries}
-          projects={projects}
-          handleDelete={handleDelete}
-          timezone={timezone}
-          dateFormat={dateFormat}
-        />
+  entries={entries}
+  projects={projects}
+  handleDelete={handleDelete}
+  timezone={timezone}
+  dateFormat={dateFormat}
+  activeEntry={activeEntry}
+  onRefresh={fetchData}
+/>
       </div>
     </div>
   );
