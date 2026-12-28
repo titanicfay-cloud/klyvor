@@ -294,7 +294,7 @@ export async function updateTimeEntryAction(input: {
 
   if (overlapError) return { error: overlapError };
 
-  const { error } = await supabase
+    const { data: updatedEntry, error } = await supabase
     .from("time_entries")
     .update({
       description,
@@ -304,9 +304,25 @@ export async function updateTimeEntryAction(input: {
       duration_seconds: times.duration,
     })
     .eq("id", input.id)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .select("id, description, project_id, start_time, end_time, duration_seconds")
+    .maybeSingle();
 
-  if (error) return { error: "Could not update this time entry." };
+  if (error) {
+    return { error: "Could not update this time entry." };
+  }
 
-  return { success: true };
+  if (!updatedEntry) {
+    return {
+      error: "The time entry was not updated. Please refresh and try again.",
+    };
+  }
+
+  if (updatedEntry.description !== description) {
+    return {
+      error: "The description could not be confirmed as saved. Please try again.",
+    };
+  }
+
+  return { success: true, entry: updatedEntry };
 }
