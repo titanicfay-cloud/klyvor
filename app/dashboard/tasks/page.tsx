@@ -79,7 +79,28 @@ export default function TasksPage() {
       .order("created_at", { ascending: false });
 
     setTasks(data || []);
-    setLoading(false);
+
+// Open a task selected from the calendar.
+const requestedTaskId = new URLSearchParams(
+  window.location.search
+).get("taskId");
+
+const requestedTask = (data || []).find(
+  (task: any) => task.id === requestedTaskId
+);
+
+if (requestedTask) {
+  setEditingTask(requestedTask);
+  setTitle(requestedTask.title || "");
+  setDescription(requestedTask.description || "");
+  setStatus(requestedTask.status || "todo");
+  setPriority(requestedTask.priority || "medium");
+  setDueDate(requestedTask.due_date || "");
+  setProjectId(requestedTask.project_id || "none");
+  setIsModalOpen(true);
+}
+
+setLoading(false);
   };
 
   useEffect(() => {
