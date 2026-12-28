@@ -7,6 +7,7 @@ import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { createClient } from "@/lib/supabase/client";
 import AdminSidebar from "@/components/admin/AdminSidebar";
+import FloatingWorkspaceControls from "@/components/dashboard/FloatingWorkspaceControls";
 
 export default function AdminLayout({
   children,
@@ -106,9 +107,14 @@ export default function AdminLayout({
         />
       </aside>
 
-      <main className="flex-1 lg:ml-64 p-4 sm:p-8">
+      <main className="flex-1 lg:ml-64 p-4 pb-28 sm:p-8 sm:pb-28">
         {children}
       </main>
+
+      <FloatingWorkspaceControls
+        role={roleName.toLowerCase()}
+        supportWidgetVisible={false}
+      />
     </div>
   );
 }
