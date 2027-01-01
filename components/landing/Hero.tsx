@@ -34,30 +34,32 @@ const workflow = [
 
 export default function Hero() {
   return (
-    <section className="overflow-hidden bg-[#FAF9F6] pb-20 pt-40 sm:pb-24 sm:pt-44">
-      <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-16">
-        <div className="max-w-[620px]">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#D6E8DE] bg-[#EFF8F2] px-3.5 py-2 text-xs font-semibold text-[#047857]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+    <section className="relative overflow-hidden bg-[#FAF9F6] pb-20 pt-40 sm:pb-28 sm:pt-44">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-16 px-5 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-20">
+        <div className="max-w-[640px]">
+          <div className="mb-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#267653]">
+            <span className="h-2 w-2 rounded-full bg-[#267653]" />
             A connected professional workspace
           </div>
 
-          <h1 className="text-[2.75rem] font-semibold leading-[1.08] tracking-[-0.055em] text-[#1C1917] sm:text-6xl lg:text-[4.2rem]">
+          <h1 className="text-[3.25rem] font-semibold leading-[1.02] tracking-[-0.065em] text-[#1C1917] sm:text-6xl lg:text-[5rem]">
             Your work,
             <br />
-            <span className="text-[#059669]">connected.</span>
+            <span className="font-editorial text-[#267653]">
+              connected.
+            </span>
           </h1>
 
-          <p className="mt-7 max-w-[530px] text-base leading-8 text-[#57534E] sm:text-lg">
+          <p className="mt-8 max-w-[520px] text-base leading-8 text-[#57534E] sm:text-lg">
             Manage projects, clients and the business behind your work
             in one organised workspace. Spend less time moving between
             tools and more time getting things done.
           </p>
 
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/signup"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#059669] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] focus-visible:ring-offset-2"
+              className="inline-flex min-h-13 items-center justify-center gap-3 rounded-lg bg-[#1C1917] px-7 py-4 text-sm font-semibold text-white transition hover:bg-[#292524] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#267653] focus-visible:ring-offset-2"
             >
               Create your free workspace
               <ArrowRight size={17} />
@@ -65,78 +67,82 @@ export default function Hero() {
 
             <Link
               href="#platform"
-              className="inline-flex min-h-12 items-center justify-center rounded-md border border-[#D6D3D1] bg-white px-6 py-3.5 text-sm font-semibold text-[#292524] transition hover:border-[#A8A29E] hover:bg-[#F5F5F4]"
+              className="inline-flex min-h-13 items-center justify-center rounded-lg px-6 py-4 text-sm font-semibold text-[#1C1917] transition hover:bg-[#F1EFEB]"
             >
               Explore the workspace
             </Link>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#78716C]">
-            <span className="inline-flex items-center gap-1.5">
-              <Check size={14} className="text-[#059669]" />
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-[#57534E]">
+            <span className="inline-flex items-center gap-2">
+              <Check size={15} className="text-[#267653]" />
               Start with the free plan
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Check size={14} className="text-[#059669]" />
+            <span className="inline-flex items-center gap-2">
+              <Check size={15} className="text-[#267653]" />
               Upgrade when you need more
             </span>
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[510px]">
-          <div className="absolute -inset-5 rounded-[2rem] bg-[#E8F2EB] blur-2xl" />
+        <div className="relative mx-auto w-full max-w-[500px]">
+          <div className="absolute -inset-8 rounded-full bg-[#DCEFE5]/70 blur-3xl" />
 
-          <div className="relative rounded-2xl border border-[#E7E5E4] bg-white p-5 shadow-[0_24px_70px_rgba(41,37,36,0.09)] sm:p-7">
-            <div className="flex items-center justify-between border-b border-[#F0EEEB] pb-5">
+          <div className="relative border-y border-[#E7E5E4] py-7 sm:py-9">
+            <div className="mb-8 flex items-end justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-[#1C1917]">
-                  How your work connects
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#267653]">
+                  The KLYVOR workflow
                 </p>
-                <p className="mt-1 text-xs text-[#78716C]">
-                  One workflow. Connected records.
+                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#1C1917]">
+                  One connected process.
+                </h2>
+                <p className="mt-2 text-sm text-[#57534E]">
+                  From opportunity to completed work.
                 </p>
               </div>
-              <span className="rounded-md bg-[#EFF8F2] px-2.5 py-1.5 text-[10px] font-semibold text-[#047857]">
+              <span className="hidden text-xs font-semibold tracking-wide text-[#78716C] sm:block">
                 KLYVOR
               </span>
             </div>
 
-            <div className="relative mt-6 space-y-3">
+            <div className="relative">
+              <div className="absolute bottom-8 left-[21px] top-8 w-px bg-[#B9D8C6]" />
+
               {workflow.map(({ icon: Icon, label, detail }, index) => (
-                <div key={label} className="relative">
-                  <div className="flex items-center gap-4 rounded-xl border border-[#E7E5E4] bg-[#FFFEFC] p-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#EFF8F2] text-[#047857]">
-                      <Icon size={20} strokeWidth={1.8} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-[#292524]">
-                        {label}
-                      </p>
-                      <p className="mt-1 text-xs leading-5 text-[#78716C]">
-                        {detail}
-                      </p>
-                    </div>
-
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFF8F2] text-[#059669]">
-                      <Check size={13} strokeWidth={2.5} />
-                    </span>
+                <div
+                  key={label}
+                  className="relative flex items-center gap-5 py-5"
+                >
+                  <div className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#DCEFE5] text-[#267653]">
+                    <Icon size={19} strokeWidth={1.8} />
                   </div>
 
-                  {index !== workflow.length - 1 && (
-                    <div className="ml-[35px] h-3 border-l border-dashed border-[#A7CDB7]" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-[#1C1917]">
+                      {label}
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-[#78716C]">
+                      {detail}
+                    </p>
+                  </div>
+
+                  {index === workflow.length - 1 && (
+                    <span className="text-xs font-medium text-[#267653]">
+                      Ready
+                    </span>
                   )}
                 </div>
               ))}
             </div>
 
-            <div className="mt-6 rounded-xl bg-[#F7F6F2] p-4">
-              <p className="text-xs font-semibold text-[#44403C]">
-                Work stays connected
+            <div className="mt-5 border-t border-[#E7E5E4] pt-5">
+              <p className="text-sm font-semibold text-[#1C1917]">
+                Work stays connected.
               </p>
-              <p className="mt-1 text-xs leading-5 text-[#78716C]">
+              <p className="mt-1 max-w-sm text-xs leading-6 text-[#78716C]">
                 Keep related projects, tasks, documents, time and
-                business records together.
+                business records together as work moves forward.
               </p>
             </div>
           </div>
