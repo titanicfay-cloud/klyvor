@@ -247,7 +247,7 @@ export default function SignupForm() {
         <Button
           type="submit"
           disabled={loading || !termsAccepted}
-          className="h-12 w-full bg-[#292622] text-base font-semibold text-white shadow-none transition-colors hover:bg-[#403B35] disabled:cursor-not-allowed disabled:opacity-45"
+          className="h-12 w-full bg-[#292622] !text-white text-base font-bold shadow-none transition-colors hover:bg-[#403B35] disabled:!text-white disabled:opacity-60"
         >
           {loading ? (
             <>
