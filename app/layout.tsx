@@ -5,8 +5,15 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import PWARegister from "@/components/PWARegister";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
 
 const siteUrl = "https://klyvortech.vercel.app";
 
@@ -17,30 +24,30 @@ export const metadata: Metadata = {
     template: "%s | KLYVOR",
   },
   description:
-    "Your professional world, connected. Manage projects, clients, tasks, documents, finances and more in one powerful workspace. KLYVOR — Beyond What's Possible.",
+    "Manage projects, clients, tasks, documents, proposals, invoices and professional operations in one connected workspace.",
   applicationName: "KLYVOR",
   openGraph: {
     type: "website",
     url: siteUrl,
     siteName: "KLYVOR",
-    title: "KLYVOR — Beyond What's Possible",
+    title: "KLYVOR — Your work, connected.",
     description:
-      "One connected workspace for your projects, clients, documents and professional tools. Bring your work together and move forward.",
+      "One professional workspace for projects, clients and business operations.",
     locale: "en_US",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "KLYVOR — Beyond What's Possible",
+        alt: "KLYVOR — Your work, connected.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "KLYVOR — Beyond What's Possible",
+    title: "KLYVOR — Your work, connected.",
     description:
-      "Your professional world, connected. One powerful workspace for everything you do.",
+      "One professional workspace for projects, clients and business operations.",
     images: ["/og-image.png"],
   },
   manifest: "/manifest.json",
@@ -56,10 +63,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B1020",
+  themeColor: "#FAF9F6",
   width: "device-width",
   initialScale: 1,
-  };
+};
 
 export default function RootLayout({
   children,
@@ -67,11 +74,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+      >
         <PWARegister />
         {children}
-        <Toaster theme="dark" position="bottom-right" />
+        <Toaster theme="light" position="bottom-right" />
       </body>
     </html>
   );
