@@ -1,74 +1,75 @@
 
-import Image from "next/image";
 import Link from "next/link";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/[0.07] bg-[#080E1C]">
-      <div className="mx-auto max-w-7xl px-5 pb-7 pt-12 sm:px-8 md:pt-14">
-        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
-          {/* Integrated KLYVOR identity */}
+    <footer className="border-t border-[#E7E5E4] bg-white">
+      <div className="mx-auto max-w-[1200px] px-5 pb-7 pt-12 sm:px-8">
+        <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div className="max-w-sm">
             <Link
               href="/"
               aria-label="KLYVOR home"
-              className="group inline-flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF]"
+              className="inline-flex items-center gap-2.5"
             >
-              <Image
-                src="/klyvor-symbol.png"
-                alt=""
-                width={100}
-                height={100}
-                className="h-14 w-14 object-contain drop-shadow-[0_0_12px_rgba(0,212,255,0.15)] transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_18px_rgba(0,212,255,0.28)]"
-              />
-
-              <span className="flex flex-col">
-                <span className="text-xl font-extrabold tracking-[0.18em] text-white">
-                  KLYVOR
-                </span>
-                <span className="mt-1 text-[9px] font-semibold tracking-[0.2em] text-slate-500">
-                  BEYOND WHAT'S POSSIBLE.
-                </span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#059669] text-xl font-bold text-white">
+                K
+              </span>
+              <span className="text-xl font-bold tracking-[-0.06em] text-[#1C1917]">
+                KLYVOR
               </span>
             </Link>
 
-            <p className="mt-5 max-w-xs text-sm leading-6 text-slate-400">
-              A connected professional platform for organising work,
-              managing information and moving forward with clarity.
+            <p className="mt-5 max-w-xs text-sm leading-7 text-[#78716C]">
+              A connected professional workspace for managing projects,
+              clients and the business behind your work.
+            </p>
+
+            <p className="mt-4 text-xs font-semibold tracking-wide text-[#57534E]">
+              BEYOND WHAT'S POSSIBLE.
             </p>
           </div>
 
-          {/* Essential links */}
           <div className="flex flex-wrap gap-x-16 gap-y-8">
             <div>
-              <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-white">
-                Support
+              <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-[#292524]">
+                Explore
               </h3>
-              <Link
-                href="/help"
-                className="text-sm text-slate-400 transition-colors hover:text-[#00D4FF]"
-              >
-                Help Centre
-              </Link>
+              <div className="flex flex-col gap-3">
+                <Link href="/#platform" className="text-sm text-[#78716C] hover:text-[#047857]">
+                  Product
+                </Link>
+                <Link href="/how-it-works" className="text-sm text-[#78716C] hover:text-[#047857]">
+                  How it works
+                </Link>
+                <Link href="/pricing" className="text-sm text-[#78716C] hover:text-[#047857]">
+                  Pricing
+                </Link>
+              </div>
             </div>
 
             <div>
-              <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-white">
+              <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-[#292524]">
+                Support
+              </h3>
+              <div className="flex flex-col gap-3">
+                <Link href="/help" className="text-sm text-[#78716C] hover:text-[#047857]">
+                  Help Centre
+                </Link>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-[#292524]">
                 Legal
               </h3>
               <div className="flex flex-col gap-3">
-                <Link
-                  href="/privacy"
-                  className="text-sm text-slate-400 transition-colors hover:text-[#00D4FF]"
-                >
+                <Link href="/privacy" className="text-sm text-[#78716C] hover:text-[#047857]">
                   Privacy Policy
                 </Link>
-                <Link
-                  href="/terms"
-                  className="text-sm text-slate-400 transition-colors hover:text-[#00D4FF]"
-                >
+                <Link href="/terms" className="text-sm text-[#78716C] hover:text-[#047857]">
                   Terms of Service
                 </Link>
               </div>
@@ -76,13 +77,11 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="mt-10 flex flex-col gap-2 border-t border-white/[0.07] pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-slate-500">
+        <div className="mt-12 flex flex-col gap-2 border-t border-[#E7E5E4] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-[#78716C]">
             © {currentYear} KLYVOR. All rights reserved.
           </p>
-
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#78716C]">
             Built for the way you work.
           </p>
         </div>
