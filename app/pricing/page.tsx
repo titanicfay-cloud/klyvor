@@ -65,33 +65,34 @@ export default function PricingPage() {
   const [annual, setAnnual] = useState(false);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B1020] text-white">
+    <div className="flex min-h-screen flex-col bg-[#FAF9F6] text-[#1C1917]">
       <Navbar />
 
-      <main className="flex-1 px-4 pb-20 pt-36 sm:px-6 sm:pt-40">
-        <div className="mx-auto max-w-7xl">
-          <header className="mx-auto mb-10 max-w-2xl text-center">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#42CDE0]">
+      <main className="flex-1 px-5 pb-24 pt-40 sm:px-8">
+        <div className="mx-auto max-w-[1200px]">
+          <header className="mx-auto mb-12 max-w-2xl text-center">
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-[#059669]">
               KLYVOR pricing
             </p>
 
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
-              Choose your workspace.
+            <h1 className="text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">
+              Choose the workspace that fits your work.
             </h1>
 
-            <p className="mt-4 text-sm text-slate-400">
-              Essential tools, together in one place.
+            <p className="mt-5 text-base leading-7 text-[#57534E]">
+              Start with the essentials. Move to more capabilities as
+              your professional work grows.
             </p>
 
-            <div className="mt-7 inline-flex rounded-full border border-white/10 bg-white/[0.04] p-1">
+            <div className="mt-8 inline-flex rounded-lg border border-[#E7E5E4] bg-white p-1">
               <button
                 type="button"
                 onClick={() => setAnnual(false)}
                 aria-pressed={!annual}
-                className={`rounded-full px-5 py-2.5 text-sm font-medium ${
+                className={`rounded-md px-5 py-2.5 text-sm font-semibold transition ${
                   !annual
-                    ? "bg-[#35CFE3] text-[#07131D]"
-                    : "text-slate-400"
+                    ? "bg-[#059669] text-white"
+                    : "text-[#57534E] hover:bg-[#F5F5F4]"
                 }`}
               >
                 Monthly
@@ -101,10 +102,10 @@ export default function PricingPage() {
                 type="button"
                 onClick={() => setAnnual(true)}
                 aria-pressed={annual}
-                className={`rounded-full px-5 py-2.5 text-sm font-medium ${
+                className={`rounded-md px-5 py-2.5 text-sm font-semibold transition ${
                   annual
-                    ? "bg-[#35CFE3] text-[#07131D]"
-                    : "text-slate-400"
+                    ? "bg-[#059669] text-white"
+                    : "text-[#57534E] hover:bg-[#F5F5F4]"
                 }`}
               >
                 Yearly
@@ -117,7 +118,7 @@ export default function PricingPage() {
 
           <section
             aria-label="KLYVOR plans and included tools"
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
             {PLANS.map(({ id, tools }) => {
               const price = annual
@@ -129,10 +130,10 @@ export default function PricingPage() {
               return (
                 <article
                   key={id}
-                  className={`flex flex-col border p-5 ${
+                  className={`flex flex-col rounded-xl border bg-white p-6 ${
                     featured
-                      ? "border-[#35CFE3] bg-[#101D31]"
-                      : "border-white/10 bg-[#0E1729]"
+                      ? "border-[#059669] shadow-[0_12px_40px_rgba(5,150,105,0.10)]"
+                      : "border-[#E7E5E4]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -141,52 +142,53 @@ export default function PricingPage() {
                     </h2>
 
                     {featured && (
-                      <span className="text-[9px] font-semibold uppercase tracking-wider text-[#42CDE0]">
-                        Popular
+                      <span className="rounded-full bg-[#EFF8F2] px-2.5 py-1 text-[10px] font-bold text-[#047857]">
+                        POPULAR
                       </span>
                     )}
                   </div>
 
-                  <div className="mt-5 border-b border-white/10 pb-5">
+                  <div className="mt-6 border-b border-[#E7E5E4] pb-6">
                     <div className="flex items-end gap-1">
                       <span className="text-3xl font-semibold tracking-tight">
                         ${price}
                       </span>
+
                       {price !== null && price > 0 && (
-                        <span className="pb-1 text-xs text-slate-500">
+                        <span className="pb-1 text-xs text-[#78716C]">
                           /{annual ? "year" : "month"}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <ul className="flex-1 space-y-3 py-5">
+                  <ul className="flex-1 space-y-3 py-6">
                     {tools.map((tool) => (
                       <li
                         key={tool}
-                        className="flex items-start gap-2 text-sm text-slate-300"
+                        className="flex items-start gap-2.5 text-sm text-[#57534E]"
                       >
                         <Check
                           size={15}
-                          className="mt-0.5 shrink-0 text-[#42CDE0]"
+                          className="mt-0.5 shrink-0 text-[#059669]"
                         />
                         <span>{tool}</span>
                       </li>
                     ))}
                   </ul>
 
-                  <div className="border-t border-white/10 py-4">
-                    <p className="text-xs font-semibold text-[#42CDE0]">
+                  <div className="border-t border-[#E7E5E4] py-4">
+                    <p className="text-xs font-semibold text-[#047857]">
                       + More Tools Coming Soon
                     </p>
                   </div>
 
                   <Link
                     href="/signup"
-                    className={`flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold transition ${
+                    className={`flex items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-semibold transition ${
                       featured
-                        ? "bg-[#35CFE3] text-[#07131D] hover:bg-[#65DDEC]"
-                        : "border border-white/15 text-white hover:border-[#35CFE3]/50"
+                        ? "bg-[#059669] text-white hover:bg-[#047857]"
+                        : "border border-[#D6D3D1] text-[#292524] hover:border-[#059669] hover:text-[#047857]"
                     }`}
                   >
                     {id === "free" ? "Start free" : "Get started"}
@@ -197,7 +199,7 @@ export default function PricingPage() {
             })}
           </section>
 
-          <p className="mt-8 text-center text-xs text-slate-500">
+          <p className="mt-8 text-center text-xs leading-6 text-[#78716C]">
             Yearly plans are billed upfront. Prices are displayed in USD;
             payments are processed in NGN at the checkout exchange rate.
           </p>
