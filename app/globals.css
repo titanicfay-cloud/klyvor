@@ -27,36 +27,37 @@
   --foreground: #1C1917;
   --card: #FFFFFF;
   --card-foreground: #1C1917;
-  --primary: #059669;
+  --primary: #1C1917;
   --primary-foreground: #FFFFFF;
-  --secondary: #E7E5E4;
+  --secondary: #F1EFEB;
   --secondary-foreground: #292524;
   --muted: #F1EFEB;
   --muted-foreground: #57534E;
   --border: #E7E5E4;
-  --success: #059669;
+  --success: #267653;
   --warning: #D97706;
   --destructive: #DC2626;
-  --info: #2563EB;
+  --info: #57534E;
+  --radius: 0.75rem;
 }
 
 .dark {
-  color-scheme: dark;
-  --background: #171A18;
-  --foreground: #F5F5F4;
-  --card: #202521;
-  --card-foreground: #F5F5F4;
-  --primary: #34D399;
-  --primary-foreground: #052E22;
-  --secondary: #303832;
-  --secondary-foreground: #F5F5F4;
-  --muted: #303832;
-  --muted-foreground: #A8B0A9;
-  --border: #39423B;
-  --success: #34D399;
-  --warning: #FBBF24;
-  --destructive: #F87171;
-  --info: #60A5FA;
+  color-scheme: light;
+  --background: #FAF9F6;
+  --foreground: #1C1917;
+  --card: #FFFFFF;
+  --card-foreground: #1C1917;
+  --primary: #1C1917;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F1EFEB;
+  --secondary-foreground: #292524;
+  --muted: #F1EFEB;
+  --muted-foreground: #57534E;
+  --border: #E7E5E4;
+  --success: #267653;
+  --warning: #D97706;
+  --destructive: #DC2626;
+  --info: #57534E;
 }
 
 @layer base {
@@ -66,32 +67,51 @@
 
   html {
     scroll-behavior: smooth;
+    background: #FAF9F6;
   }
 
   body {
-    background-color: var(--background);
+    background: var(--background);
     color: var(--foreground);
+    font-family: var(--font-geist-sans), Arial, sans-serif;
     font-feature-settings: "ss01" on;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  button,
-  a {
+  h1, h2, h3, h4 {
+    color: #1C1917;
+    letter-spacing: -0.045em;
+  }
+
+  button, a {
     -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
-    background: #A7F3D0;
-    color: #064E3B;
+    background: #DCEFE5;
+    color: #1C1917;
+  }
+
+  :focus-visible {
+    outline: 2px solid #267653;
+    outline-offset: 3px;
   }
 }
 
 @layer utilities {
   .bg-klyvor-gradient {
-    background: #059669;
+    background: #1C1917;
   }
 
   .text-klyvor-gradient {
-    color: #047857;
+    color: #267653;
+  }
+
+  .font-editorial {
+    font-family: var(--font-editorial), Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.035em;
   }
 
   .klyvor-container {
@@ -100,9 +120,89 @@
     margin-inline: auto;
     padding-inline: 1.25rem;
   }
+
+  .klyvor-section {
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .klyvor-surface {
+    background: #FFFFFF;
+    border: 1px solid #E7E5E4;
+    border-radius: 1rem;
+  }
+
+  .klyvor-primary-button {
+    background: #1C1917;
+    color: #FFFFFF;
+    border-radius: 0.65rem;
+    transition: background 160ms ease, transform 160ms ease;
+  }
+
+  .klyvor-primary-button:hover {
+    background: #292524;
+  }
+
+  .klyvor-primary-button:active {
+    transform: translateY(1px);
+  }
 }
 
-/* Print Styles for PDF Export */
+/* Migrate legacy dark workspace surfaces to the new light identity. */
+[class*="bg-[#0B1020]"],
+[class*="bg-[#111A2E]"],
+[class*="bg-[#101827]"],
+[class*="bg-[#0D1525]"],
+[class*="bg-[#101B30]"] {
+  background-color: #FAF9F6 !important;
+  color: #1C1917;
+}
+
+[class*="bg-[#17243A]"],
+[class*="bg-[#17243B]"],
+[class*="bg-[#202521]"] {
+  background-color: #F1EFEB !important;
+}
+
+[class*="bg-[#059669]"] {
+  background-color: #1C1917 !important;
+}
+
+[class*="hover:bg-[#047857]"]:hover {
+  background-color: #292524 !important;
+}
+
+[class*="border-[#27344B]"],
+[class*="border-[#40516B]"],
+[class*="border-white/5"],
+[class*="border-white/10"] {
+  border-color: #E7E5E4 !important;
+}
+
+[class*="text-[#00D4FF]"],
+[class*="text-[#34D399]"] {
+  color: #267653 !important;
+}
+
+[class*="text-[#64748B]"],
+[class*="text-[#94A3B8]"],
+[class*="text-[#C7D0E0]"] {
+  color: #57534E !important;
+}
+
+[class*="shadow-black/40"] {
+  --tw-shadow-color: rgb(28 25 23 / 8%);
+}
+
+/* Keep white text legible inside the legacy dark surfaces being migrated. */
+[class*="bg-[#0B1020]"] .text-white,
+[class*="bg-[#111A2E]"] .text-white,
+[class*="bg-[#101827]"] .text-white,
+[class*="bg-[#0D1525]"] .text-white,
+[class*="bg-[#101B30]"] .text-white {
+  color: #1C1917 !important;
+}
+
+/* Print styles */
 @media print {
   body {
     background: white !important;
@@ -137,10 +237,7 @@
     padding-bottom: 10px;
     margin-bottom: 20px;
   }
-}
 
-/* CV Print Styles */
-@media print {
   body * {
     visibility: hidden;
   }
