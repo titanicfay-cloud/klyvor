@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -80,46 +81,30 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 text-[#292622]">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">
+        <h1 className="mb-2 text-3xl font-bold tracking-tight text-[#292622]">
           Welcome back.
         </h1>
-        <p className="text-[#C7D0E0] text-sm">
+        <p className="text-sm leading-relaxed text-[#78716C]">
           Your work, ideas, and plans are waiting. Sign in to continue.
         </p>
       </div>
 
       {error && (
-        <div role="alert" className="bg-destructive/10 border border-destructive/20 text-destructive text-sm p-4 rounded-lg mb-6">
+        <div
+          role="alert"
+          className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
           {error}
         </div>
       )}
 
-      <Button
-        type="button"
-        variant="outline"
-        disabled={loading}
-        onClick={handleGoogleLogin}
-        className="w-full h-12 bg-white hover:bg-gray-100 text-gray-900 border-gray-300 font-semibold"
-      >
-        {loading ? (
-          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-        ) : (
-          <GoogleIcon />
-        )}
-        Continue with Google
-      </Button>
-
-      <div className="flex items-center gap-4 my-6">
-        <div className="h-px flex-1 bg-[#27344B]" />
-        <span className="text-xs text-[#94A3B8]">OR CONTINUE WITH EMAIL</span>
-        <div className="h-px flex-1 bg-[#27344B]" />
-      </div>
-
       <form onSubmit={handleLogin} className="space-y-6">
         <div className="space-y-2.5">
-          <Label className="text-white text-sm">Email address</Label>
+          <Label className="text-sm font-medium text-[#292622]">
+            Email address
+          </Label>
           <Input
             type="email"
             autoComplete="email"
@@ -127,14 +112,19 @@ export default function LoginForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="bg-[#0B1020] border-[#27344B] text-white h-11"
+            className="h-12 border-[#E7E5E4] bg-white text-[#292622] placeholder:text-[#A8A29E] focus-visible:ring-[#267653]"
           />
         </div>
 
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <Label className="text-white text-sm">Password</Label>
-            <Link href="/forgot-password" className="text-xs text-primary hover:text-white">
+            <Label className="text-sm font-medium text-[#292622]">
+              Password
+            </Label>
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-[#57534E] hover:text-[#267653]"
+            >
               Forgot password?
             </Link>
           </div>
@@ -146,13 +136,13 @@ export default function LoginForm() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="bg-[#0B1020] border-[#27344B] text-white h-11 pr-10"
+              className="h-12 border-[#E7E5E4] bg-white pr-10 text-[#292622] focus-visible:ring-[#267653]"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-[#292622]"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -162,20 +152,48 @@ export default function LoginForm() {
         <Button
           type="submit"
           disabled={loading}
-          className="w-full bg-klyvor-gradient text-white h-11 text-base font-semibold"
+          className="h-12 w-full bg-[#292622] text-base font-semibold text-white shadow-none transition-colors hover:bg-[#403B35] disabled:opacity-60"
         >
           {loading ? (
             <>
               <Loader2 className="mr-2 h-5 w-5 animate-spin" />
               Signing you in...
             </>
-          ) : "Sign in"}
+          ) : (
+            "Sign in"
+          )}
         </Button>
       </form>
 
-      <div className="mt-10 text-center text-sm text-[#C7D0E0]">
+      <div className="my-6 flex items-center gap-4">
+        <div className="h-px flex-1 bg-[#E7E5E4]" />
+        <span className="text-xs font-medium tracking-wide text-[#A8A29E]">
+          OR CONTINUE WITH
+        </span>
+        <div className="h-px flex-1 bg-[#E7E5E4]" />
+      </div>
+
+      <Button
+        type="button"
+        variant="outline"
+        disabled={loading}
+        onClick={handleGoogleLogin}
+        className="h-12 w-full border-[#E7E5E4] bg-white font-semibold text-[#292622] shadow-none transition-colors hover:border-[#D6D3D1] hover:bg-[#F5F4F1] disabled:opacity-60"
+      >
+        {loading ? (
+          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+        ) : (
+          <GoogleIcon />
+        )}
+        Continue with Google
+      </Button>
+
+      <div className="mt-9 text-center text-sm text-[#78716C]">
         New to KLYVOR?{" "}
-        <Link href="/signup" className="text-white hover:text-primary font-semibold">
+        <Link
+          href="/signup"
+          className="font-semibold text-[#292622] hover:text-[#267653]"
+        >
           Create an account
         </Link>
       </div>
