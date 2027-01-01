@@ -48,7 +48,7 @@ export default async function DashboardLayout({
   const role = roleRes.data?.role || "user";
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#0B1020]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#FAF9F6] text-[#1C1917]">
       <Header
         userEmail={user.email || ""}
         userName={fullName}
@@ -60,7 +60,7 @@ export default async function DashboardLayout({
 
       <HubNavigation role={role} planId={planId} userId={user.id} />
 
-      <main className="w-full flex-1 overflow-x-hidden px-4 pb-28 pt-4 sm:px-8 sm:pb-28">
+      <main className="w-full flex-1 overflow-x-hidden px-4 pb-28 pt-6 sm:px-8 sm:pb-28">
         {children}
       </main>
 
