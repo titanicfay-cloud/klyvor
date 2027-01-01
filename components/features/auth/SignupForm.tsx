@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -113,14 +114,17 @@ export default function SignupForm() {
 
   if (success) {
     return (
-      <div className="text-center space-y-5 animate-in fade-in">
-        <h2 className="text-2xl font-bold text-white">Check your inbox</h2>
-        <p className="text-[#C7D0E0] text-sm">
+      <div className="animate-in fade-in space-y-5 text-center text-[#292622]">
+        <h2 className="text-2xl font-bold">Check your inbox</h2>
+        <p className="text-sm leading-relaxed text-[#78716C]">
           We've sent a confirmation link to{" "}
-          <span className="text-white font-medium">{email}</span>.
+          <span className="font-medium text-[#292622]">{email}</span>.
           Open the email and follow the link to activate your KLYVOR account.
         </p>
-        <Link href="/login" className="inline-block mt-6 text-primary hover:text-white text-sm font-semibold">
+        <Link
+          href="/login"
+          className="mt-6 inline-block text-sm font-semibold text-[#267653] hover:underline"
+        >
           Return to Sign In
         </Link>
       </div>
@@ -128,28 +132,148 @@ export default function SignupForm() {
   }
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 text-[#292622]">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">
+        <h1 className="mb-2 text-3xl font-bold tracking-tight text-[#292622]">
           Create your KLYVOR account.
         </h1>
-        <p className="text-[#C7D0E0] text-sm">
+        <p className="text-sm leading-relaxed text-[#78716C]">
           Your workspace starts with a few simple details.
         </p>
       </div>
 
       {error && (
-        <div role="alert" className="bg-destructive/10 border border-destructive/20 text-destructive text-sm p-4 rounded-lg mb-6">
+        <div
+          role="alert"
+          className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
           {error}
         </div>
       )}
+
+      <form onSubmit={handleSignup} className="space-y-5">
+        <div className="space-y-2">
+          <Label className="text-sm font-medium text-[#292622]">
+            Full name
+          </Label>
+          <Input
+            type="text"
+            autoComplete="name"
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className="h-12 border-[#E7E5E4] bg-white text-[#292622] focus-visible:ring-[#267653]"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-sm font-medium text-[#292622]">
+            Email address
+          </Label>
+          <Input
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="h-12 border-[#E7E5E4] bg-white text-[#292622] focus-visible:ring-[#267653]"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-sm font-medium text-[#292622]">
+            Password
+          </Label>
+          <div className="relative">
+            <Input
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="h-12 border-[#E7E5E4] bg-white pr-10 text-[#292622] focus-visible:ring-[#267653]"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-[#292622]"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-sm font-medium text-[#292622]">
+            Confirm password
+          </Label>
+          <Input
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            required
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="h-12 border-[#E7E5E4] bg-white text-[#292622] focus-visible:ring-[#267653]"
+          />
+        </div>
+
+        <div className="space-y-2 pt-1">
+          <div className="flex items-start gap-3">
+            <Checkbox
+              checked={termsAccepted}
+              onCheckedChange={(checked) => setTermsAccepted(checked === true)}
+              className="mt-1 border-[#D6D3D1] data-[state=checked]:border-[#267653] data-[state=checked]:bg-[#267653]"
+            />
+            <label className="text-sm leading-relaxed text-[#57534E]">
+              I agree to the{" "}
+              <Link href="/terms" className="font-medium text-[#267653] hover:underline">
+                Terms
+              </Link>
+              {" "}and{" "}
+              <Link href="/privacy" className="font-medium text-[#267653] hover:underline">
+                Privacy Policy
+              </Link>.
+            </label>
+          </div>
+
+          {!termsAccepted && (
+            <p className="pl-7 text-xs leading-relaxed text-[#78716C]">
+              Please check this box to enable account creation and Google sign-up.
+            </p>
+          )}
+        </div>
+
+        <Button
+          type="submit"
+          disabled={loading || !termsAccepted}
+          className="h-12 w-full bg-[#292622] text-base font-semibold text-white shadow-none transition-colors hover:bg-[#403B35] disabled:cursor-not-allowed disabled:opacity-45"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              Creating account...
+            </>
+          ) : (
+            "Create account"
+          )}
+        </Button>
+      </form>
+
+      <div className="my-6 flex items-center gap-4">
+        <div className="h-px flex-1 bg-[#E7E5E4]" />
+        <span className="text-xs font-medium tracking-wide text-[#A8A29E]">
+          OR CONTINUE WITH
+        </span>
+        <div className="h-px flex-1 bg-[#E7E5E4]" />
+      </div>
 
       <Button
         type="button"
         variant="outline"
         disabled={loading || !termsAccepted}
         onClick={handleGoogleSignup}
-        className="w-full h-12 bg-white hover:bg-gray-100 text-gray-900 border-gray-300 font-semibold"
+        className="h-12 w-full border-[#E7E5E4] bg-white font-semibold text-[#292622] shadow-none transition-colors hover:border-[#D6D3D1] hover:bg-[#F5F4F1] disabled:cursor-not-allowed disabled:opacity-45"
       >
         {loading ? (
           <Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -159,102 +283,12 @@ export default function SignupForm() {
         Continue with Google
       </Button>
 
-      <div className="flex items-center gap-4 my-6">
-        <div className="h-px flex-1 bg-[#27344B]" />
-        <span className="text-xs text-[#94A3B8]">OR CONTINUE WITH EMAIL</span>
-        <div className="h-px flex-1 bg-[#27344B]" />
-      </div>
-
-      <form onSubmit={handleSignup} className="space-y-5">
-        <div className="space-y-2">
-          <Label className="text-white text-sm">Full name</Label>
-          <Input
-            type="text"
-            autoComplete="name"
-            required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className="bg-[#0B1020] border-[#27344B] text-white h-11"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label className="text-white text-sm">Email address</Label>
-          <Input
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="bg-[#0B1020] border-[#27344B] text-white h-11"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label className="text-white text-sm">Password</Label>
-          <div className="relative">
-            <Input
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="bg-[#0B1020] border-[#27344B] text-white h-11 pr-10"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-white"
-            >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label className="text-white text-sm">Confirm password</Label>
-          <Input
-            type={showPassword ? "text" : "password"}
-            autoComplete="new-password"
-            required
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className="bg-[#0B1020] border-[#27344B] text-white h-11"
-          />
-        </div>
-
-        <div className="flex items-start space-x-3 pt-2">
-          <Checkbox
-            checked={termsAccepted}
-            onCheckedChange={(checked) => setTermsAccepted(checked === true)}
-            className="mt-1"
-          />
-          <label className="text-sm text-[#C7D0E0] leading-relaxed">
-            I agree to the{" "}
-            <Link href="/terms" className="text-primary hover:underline">Terms</Link>
-            {" "}and{" "}
-            <Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link>.
-          </label>
-        </div>
-
-        <Button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-klyvor-gradient text-white h-11 text-base font-semibold"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              Creating account...
-            </>
-          ) : "Create account"}
-        </Button>
-      </form>
-
-      <div className="mt-8 text-center text-sm text-[#C7D0E0]">
+      <div className="mt-8 text-center text-sm text-[#78716C]">
         Already have an account?{" "}
-        <Link href="/login" className="text-white hover:text-primary font-semibold">
+        <Link
+          href="/login"
+          className="font-semibold text-[#292622] hover:text-[#267653]"
+        >
           Sign in
         </Link>
       </div>
