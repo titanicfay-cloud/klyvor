@@ -1,70 +1,111 @@
+
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
 import Link from "next/link";
-import { UserPlus, Search, Zap, ArrowRight } from "lucide-react";
+import {
+  UserPlus,
+  FileText,
+  FolderKanban,
+  ReceiptText,
+  ArrowRight,
+} from "lucide-react";
+
+const steps = [
+  {
+    number: "01",
+    icon: UserPlus,
+    title: "Create your workspace",
+    description:
+      "Start with your own professional workspace and access the tools available in your plan.",
+  },
+  {
+    number: "02",
+    icon: FileText,
+    title: "Organise your work",
+    description:
+      "Create projects, manage clients, prepare proposals and keep your important documents organised.",
+  },
+  {
+    number: "03",
+    icon: FolderKanban,
+    title: "Connect your activities",
+    description:
+      "Link tasks, time records and documents to the projects and clients they belong to.",
+  },
+  {
+    number: "04",
+    icon: ReceiptText,
+    title: "Manage business operations",
+    description:
+      "Use your project and client information alongside your pricing, invoices and expense records.",
+  },
+];
 
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B1020]">
+    <div className="flex min-h-screen flex-col bg-[#FAF9F6]">
       <Navbar />
-      <main className="flex-grow pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-        
-        {/* Unique Hero for How It Works */}
-        <div className="text-center mb-20">
-          <span className="text-secondary font-bold text-xs tracking-[0.2em] uppercase mb-4 block">The Workflow</span>
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            From chaos to clarity in three steps.
-          </h1>
-          <p className="text-xl text-[#C7D0E0] max-w-2xl mx-auto">
-            KLYVOR is designed to get out of your way. Here is how you can set up your professional operating system in minutes.
-          </p>
-        </div>
 
-        {/* Steps */}
-        <div className="space-y-12 mb-24">
-          <div className="flex flex-col md:flex-row items-center gap-8 bg-[#111A2E] border border-[#27344B] p-8 rounded-3xl">
-            <div className="w-20 h-20 rounded-full bg-[#0B1020] border border-[#27344B] flex items-center justify-center shrink-0">
-              <UserPlus className="text-primary w-8 h-8" />
-            </div>
+      <main className="flex-1 px-5 pb-24 pt-40 sm:px-8">
+        <div className="mx-auto max-w-[1100px]">
+          <header className="max-w-3xl">
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-[#059669]">
+              How KLYVOR works
+            </p>
+
+            <h1 className="text-4xl font-semibold leading-[1.12] tracking-[-0.05em] text-[#1C1917] sm:text-6xl">
+              A clearer way to manage your professional work.
+            </h1>
+
+            <p className="mt-7 max-w-2xl text-base leading-8 text-[#57534E] sm:text-lg">
+              Start with the work in front of you. As your projects and
+              client relationships grow, keep the important activities
+              connected in one workspace.
+            </p>
+          </header>
+
+          <section className="mt-16 grid gap-x-10 gap-y-12 sm:grid-cols-2">
+            {steps.map(({ number, icon: Icon, title, description }) => (
+              <article key={number} className="border-t border-[#D6D3D1] pt-6">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#059669]">
+                    STEP {number}
+                  </span>
+                  <Icon size={22} className="text-[#78716C]" />
+                </div>
+
+                <h2 className="mt-7 text-xl font-semibold tracking-tight text-[#292524]">
+                  {title}
+                </h2>
+
+                <p className="mt-3 max-w-md text-sm leading-7 text-[#78716C]">
+                  {description}
+                </p>
+              </article>
+            ))}
+          </section>
+
+          <section className="mt-20 flex flex-col items-start justify-between gap-6 border-t border-[#E7E5E4] pt-9 sm:flex-row sm:items-center">
             <div>
-              <span className="text-primary font-mono text-sm mb-2 block">STEP 01</span>
-              <h2 className="text-2xl font-bold text-white mb-2">Create Your Workspace</h2>
-              <p className="text-[#C7D0E0]">Sign up and tell KLYVOR what you do. Whether you are a freelancer, a creator, or a small business, your dashboard immediately adapts to your needs.</p>
+              <h2 className="text-xl font-semibold text-[#1C1917]">
+                Put your work in one place.
+              </h2>
+              <p className="mt-2 text-sm text-[#78716C]">
+                Start with the free KLYVOR workspace.
+              </p>
             </div>
-          </div>
 
-          <div className="flex flex-col md:flex-row items-center gap-8 bg-[#111A2E] border border-[#27344B] p-8 rounded-3xl">
-            <div className="w-20 h-20 rounded-full bg-[#0B1020] border border-[#27344B] flex items-center justify-center shrink-0">
-              <Search className="text-secondary w-8 h-8" />
-            </div>
-            <div>
-              <span className="text-secondary font-mono text-sm mb-2 block">STEP 02</span>
-              <h2 className="text-2xl font-bold text-white mb-2">Choose Your Tools</h2>
-              <p className="text-[#C7D0E0]">Head to the Tool Directory. You can pin your favorite tools (like the Pricing Calculator or Task Manager) to your sidebar for instant access.</p>
-            </div>
-          </div>
-
-          <div className="flex flex-col md:flex-row items-center gap-8 bg-[#111A2E] border border-[#27344B] p-8 rounded-3xl">
-            <div className="w-20 h-20 rounded-full bg-[#0B1020] border border-[#27344B] flex items-center justify-center shrink-0">
-              <Zap className="text-success w-8 h-8" />
-            </div>
-            <div>
-              <span className="text-success font-mono text-sm mb-2 block">STEP 03</span>
-              <h2 className="text-2xl font-bold text-white mb-2">Run Your Business</h2>
-              <p className="text-[#C7D0E0]">Link your tasks to projects, attach documents to clients, and calculate your rates—all without ever leaving KLYVOR.</p>
-            </div>
-          </div>
+            <Link
+              href="/signup"
+              className="inline-flex items-center gap-2 rounded-md bg-[#059669] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#047857]"
+            >
+              Create your workspace
+              <ArrowRight size={16} />
+            </Link>
+          </section>
         </div>
-
-        <div className="text-center">
-          <Link href="/signup">
-            <button className="bg-klyvor-gradient text-white px-10 py-4 rounded-full font-bold text-lg hover:opacity-90 transition-opacity">
-              Start Building Your Workflow
-            </button>
-          </Link>
-        </div>
-
       </main>
+
       <Footer />
     </div>
   );
